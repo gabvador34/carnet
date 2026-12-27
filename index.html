@@ -81,6 +81,7 @@ svg.ic path[d^='M5 12h.01M']{stroke-width:3.2}svg.ic{width:1.3rem;height:1.3rem;
 .ex{background:var(--soft);border-radius:var(--r);padding:8px 13px 13px;margin-bottom:13px}body:not([data-ed=""]) #main{padding-top:13px}@media(min-width:700px){body:not([data-ed=""]) #main{padding-top:0}.ex{padding:13px 21px 21px}}
 .ex .hd1{display:flex;align-items:center;gap:5px;min-height:var(--tap)}.ex .hd1>div{flex:1;padding-left:3px}.ex .hd1 .i{margin-right:-8px}.ex h3{font-size:1.3rem}.ex .hd1 small{display:block;font-size:.88rem;line-height:1.35;color:var(--mut)}
 .ex h3 button{font:inherit;letter-spacing:inherit;text-align:left;position:relative;border-radius:5px}.ex h3 button::after{content:'';position:absolute;inset:-8px 0}.ex h3 button:hover{color:var(--link)}
+.mc{position:relative;display:block;max-width:100%;min-height:34px;margin:0 0 5px;padding:3px 13px;border-radius:99px;font-size:.92rem;font-weight:500;color:var(--link);text-align:left;overflow-wrap:anywhere}.mc.on{background:var(--fill);color:var(--ink)}.mc:not(.on){padding-left:3px}.mc::after{content:'';position:absolute;inset:-5px 0}.mc:hover{background:var(--fill)}.mc:active{background:var(--line)}
 .st{display:grid;grid-template:"n a k r i" auto "e e e e e" auto/2.1rem minmax(4rem,1.2fr) minmax(0,1.05fr) minmax(0,.95fr) minmax(0,.8fr);gap:0 5px;align-items:start;padding:3px 0}
 .st.l{grid-template:"n a k r i o" auto "e e e e e e" auto/2.1rem minmax(4rem,1.2fr) minmax(0,1.08fr) minmax(0,.92fr) minmax(0,.78fr) 2.75rem}
 .st.hd{font-size:.82rem;color:var(--mut);padding:3px 0 0;text-align:center}
@@ -138,6 +139,8 @@ body[data-v=volume] .vg{background:var(--soft);border-radius:var(--r);padding:13
 
 <style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:none;max-height:89%;border-radius:34px 34px 0 0;margin:auto auto 0;overflow:hidden;box-shadow:0 21px 55px rgb(0 0 0/.25)}
+/* clavier du téléphone ouvert : la fenêtre se pose juste au-dessus, dans la partie visible */
+dialog{inset-block-end:var(--kb,0px)}.kb dialog:not(#d3){max-height:calc(var(--vvh) - 13px)}.kb dialog .df{padding-bottom:13px}.kb #toast{margin-bottom:var(--kb)}.ks dialog[open]:not(#d3){display:block;overflow-y:auto}.ks .db{overflow:visible}#pb{position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden}
 dialog::backdrop{background:rgb(0 0 0/.4)}dialog[open]{display:flex;flex-direction:column;animation:up .35s cubic-bezier(.32,.72,0,1)}@keyframes up{from{transform:translateY(34px);opacity:0}}
 @media(min-width:700px){dialog{border-radius:34px;margin:auto}}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:21px 13px 8px 21px}.dh h2{font-size:1.5rem;overflow-wrap:anywhere}.dh .i{background:var(--fill);width:34px;height:34px;position:relative}.dh .i::after{content:"";position:absolute;inset:-5px}.dh .i svg{width:1rem;height:1rem;stroke-width:2.4}
@@ -184,6 +187,7 @@ dialog::backdrop{background:rgb(0 0 0/.4)}dialog[open]{display:flex;flex-directi
 <dialog id="d3" aria-label="Minuteur"></dialog>
 <div id="toast" popover="manual"></div>
 <div id="live" class="vh" role="status"></div>
+<div id="pb" aria-hidden="true"></div>
 <input type="file" id="fimp" accept=".json,application/json" hidden>
 
 <script>
@@ -553,7 +557,7 @@ const emCard=(o,x,xi,la,isL)=>{const s=x.s[0],e=E(x.e),p=la?.s[0],dn=isL&&s.ok,s
   return`<div class="emb"><button data-a="${sp?dn?'spFait':'spCfg':'emCfg'}" data-x="${xi}" aria-label="${sp?dn?'Corriger les sprints':'Régler les sprints':'Régler l’EMOM'}"><b>${sp?spTx(s,dn):emTx(s,dn)}</b><small>${sp?spSub(s,dn):emSub(s,e)+(dn?(s.i!=null?' · RIR '+f(s.i):''):' · '+pl(Math.round(s.iv*s.n/6)/10,'min').replace(/mins$/,'min'))}</small></button>${!isL?ic(I.chev):s.ok?`<button class="ok" data-a="emRe" data-x="${xi}" aria-label="Refaire ou effacer">${ic(I.ok)}</button>`:`<button class="rd" data-a="lancer" data-x="${xi}" aria-label="Lancer le minuteur">${ic(I.play)}</button>`}</div>${p?`<p class="sm mut" style="padding:3px 0 0 3px">${dfr(la.d)} · ${sp?spTx(p,1)+' · '+spSub(p,1):emTx(p,1)+' · '+emSub(p,e)}</p>`:''}`};
 function rEdit(){
   const{k,id}=V.ed,o=S[k][id],isL=k==='l';
-  return`${o.w?`<p class="wd"><b>Échauffement</b><span>${h(o.w.n)} · ${mmss(o.w.t)}</span></p>`:''}${o.ex.map((x,xi)=>{const e=E(x.e),la=lastIn(o,k,xi),tm=x.em||x.sp,g=isL&&!tm?goal(x):'',src=la&&!la.cmp&&!tm?'vs '+h(la.nom||'Séance libre'):'',sub=x.em?'EMOM':x.sp?f(mts({ex:[x]},isL&&x.s[0].ok))+' m':[g,src].filter(Boolean).join(' · ');return`<article class="ex"><div class="hd1"><div><h3><button data-a="exo" data-x="${h(x.e)}">${h(e.n)}</button></h3>${sub?`<small>${sub}</small>`:''}</div>${dots('menuEx',xi,null,e.n)}</div>
+  return`${o.w?`<p class="wd"><b>Échauffement</b><span>${h(o.w.n)} · ${mmss(o.w.t)}</span></p>`:''}${o.ex.map((x,xi)=>{const e=E(x.e),la=lastIn(o,k,xi),tm=x.em||x.sp,g=isL&&!tm?goal(x):'',src=la&&!la.cmp&&!tm?'vs '+h(la.nom||'Séance libre'):'',sub=x.em?'EMOM':x.sp?f(mts({ex:[x]},isL&&x.s[0].ok))+' m':[g,src].filter(Boolean).join(' · ');return`<article class="ex"><div class="hd1"><div><h3><button data-a="exo" data-x="${h(x.e)}">${h(e.n)}</button></h3>${sub?`<small>${sub}</small>`:''}</div>${dots('menuEx',xi,null,e.n)}</div>${x.sp?'':rgBt(x.e,e)}
   ${tm?emCard(o,x,xi,la,isL):`${x.s.length?`<div class="st hd${isL?' l':''}" aria-hidden="true"><span class="ck1">${e.q==='c'?'Lest':'kg'}</span><span class="ck2">${e.c?'Tours':'Reps'}</span><span class="ck3">RIR</span></div>`:''}${x.s.map((_,j)=>stRow(o,x,xi,j,la,isL)).join('')}<button class="ps" data-a="plus" data-x="${xi}">+ Série</button>`}</article>`}).join('')}
   <button class="add" data-a="ajout">Ajouter</button>`;
 }
@@ -624,6 +628,10 @@ const go=(v,ed)=>{hideT();if(ed!==undefined){V.ed=ed;V.ask=null}V.v=v;if(v!=='ec
 addEventListener('hashchange',()=>{const x=location.hash.slice(1)||'seances';if(x===hashOf())return;$$('dialog[open]').forEach(d=>d.close());route(x);render();scrollTo(0,0);title()});
 
 /* ---------- Fenêtres et messages ---------- */
+const vv=window.visualViewport,kbd=()=>{const R=document.documentElement,H=$('#pb').getBoundingClientRect().bottom,on=vv.scale<1.02&&H-vv.height>89;
+  R.classList.toggle('kb',on);R.classList.toggle('ks',on&&vv.height<280);R.style.setProperty('--kb',(on?Math.max(0,Math.round(H-vv.height-vv.offsetTop)):0)+'px');R.style.setProperty('--vvh',Math.round(vv.height)+'px');
+  if(on)requestAnimationFrame(()=>{const a=document.activeElement;if(a?.closest?.('dialog'))a.scrollIntoView({block:'nearest'})})};
+if(vv)for(const k of['resize','scroll'])vv.addEventListener(k,kbd);
 let lastK=null;
 const dlg=(n,t,b,foot='')=>{const d=$('#d'+n);if(!$('dialog[open]'))lastK=keyOf(document.activeElement);d.innerHTML=`<div class="dh"><h2 id="d${n}t">${t}</h2><button class="i" data-a="ferme" data-x="${n}" aria-label="Fermer">${ic(I.x)}</button></div><div class="db">${b}</div>${foot?`<div class="df">${foot}</div>`:''}`;d.style.height='';d.className='';d.removeAttribute('role');if(!d.open)d.showModal()};
 const shut=n=>$('#d'+n).close();
@@ -638,6 +646,9 @@ const UN=[];
 const undo=(m,fn,show=true)=>{UN.push({m,fn,id:V.ed?.id});if(UN.length>30)UN.shift();show?toast(m,true):hideT()};
 const inEd=fn=>{const ed=V.ed;return()=>{const o=S[ed.k][ed.id];if(!o)return;fn(o);touch(ed.k,ed.id);render()}};
 const menu=(t,items,intro='')=>{items=items.filter(Boolean);dlg(2,h(t),(intro?`<p class="mut" style="margin-bottom:13px">${intro}</p>`:'')+items.map((it,i)=>`<button class="${it[3]?'b':'mn'+(it[2]?' dg':'')}" data-a="mi" data-x="${i}">${it[3]?it[0]:`<span>${it[0]}</span>${it[4]?ic(I.chev):''}`}</button>`).join(''));menu.f=items.map(i=>i[1])};
+/* réglage machine : rangé par exercice, donc retrouvé dans toutes les séances */
+const RG={a:'Assise',p:'Poulie',x:'Autre'},rgl=id=>S.r['g-'+id]||{},rgTx=id=>{const r=rgl(id);return[r.a&&'Assise '+r.a,r.p&&'Poulie '+r.p,r.x].filter(Boolean).join(' · ')};
+const rgIn=t=>h(t)||'+ Réglage machine',rgBt=(id,e)=>{const t=rgTx(id);return t||'mp'.includes(e.q)?`<button class="mc${t?' on':''}" data-a="mach" data-x="${h(id)}" aria-label="Réglage machine${t?' : '+h(t):''}">${rgIn(t)}</button>`:''};
 const lastUndo=()=>{const u=UN.at(-1);return u&&u.id===V.ed?.id?['Annuler : '+h(u.m[0].toLowerCase()+u.m.slice(1)),()=>A.annuler()]:null};
 
 let P=null; /* sélection d'exercices */
@@ -676,7 +687,7 @@ function curve(){
   v.setAttribute('aria-label',`Courbe ${MET[C.m][0].toLowerCase()}, ${pl(pts.length,'séance')} : de ${f(pts[0].y)} à ${f(e.y)} ${u}. Flèches gauche et droite pour parcourir.`);C.x=pts.map(x)}
 const near=e=>{if(!C?.x)return;const r=$('#cv').getBoundingClientRect(),q=e.clientX-r.left,i=C.x.reduce((b,x,i)=>Math.abs(x-q)<Math.abs(C.x[b]-q)?i:b,0);if(i!==C.i){C.i=i;curve()}};
 const fiche=id=>{const e=E(id),H=perf(id),ms=e.q==='s'?['d']:e.q==='c'?['c','r']:['k','e'],cu=H.some(({s})=>ms.some(m=>best(m,s)!=null));const gs=[...new Map(H.map(({l})=>[gk(l),S.t[l.t]?.nom||l.nom||'Séance libre']).reverse()).entries()].reverse(),g0=V.ed&&(V.ed.k==='t'?V.ed.id:cur().t);C={p:[...H].reverse(),m:ms[0],i:null,g:gs.length<2?null:gs.some(g=>g[0]===g0)?g0:gk(H[0].l)};
-  dlg(2,h(e.n),`<p class="sm mut" style="margin-bottom:13px">${e.c?'':Q[e.q]+' · '}${e.d.map(m=>M[m]).join(', ')}${e.i.length?' · indirect : '+e.i.map(m=>M[m].toLowerCase()).join(', '):''}</p>
+  dlg(2,h(e.n),`<p class="sm mut" style="margin-bottom:13px">${e.c?'':Q[e.q]+' · '}${e.d.map(m=>M[m]).join(', ')}${e.i.length?' · indirect : '+e.i.map(m=>M[m].toLowerCase()).join(', '):''}${rgTx(id)?'<br>'+h(rgTx(id)):''}</p>
   ${cu?`<div class="seg" style="max-width:none" role="group" aria-label="Mesure"${ms.length<2?' hidden':''}>${ms.map(m=>`<button data-a="met" data-x="${m}" aria-pressed="${m===C.m}">${MET[m][0]}</button>`).join('')}</div>${gs.length>1?`<label style="display:block;margin-top:8px"><select class="fld" id="cg" aria-label="Séance">${gs.map(([k,n])=>`<option value="${h(k)}"${k===C.g?' selected':''}>${h(n)}</option>`).join('')}<option value="">Toutes ensemble</option></select></label>`:''}<p id="cr"></p><svg id="cv" role="img" tabindex="0"></svg>`:''}
   ${H.length?`${H.slice(0,20).map(({l,s})=>`<div class="hist"><span class="sm mut">${dfr(l.d,{day:'numeric',month:'long',year:'numeric'})} · ${h(l.nom||'Séance libre')}</span><br><b>${s.map(s=>s.sp?spTx(s,1)+' <span class="mut sm">'+spSub(s,1)+'</span>':s.em?'EMOM '+emTx(s,1)+' <span class="mut sm">'+emSub(s,e)+(s.i!=null?' · RIR '+f(s.i):'')+'</span>':(s.w?'Éch. ':'')+kg(s,e)+' × '+f(s.r)+(s.i!=null?' <span class="mut sm">RIR '+f(s.i)+'</span>':''))
     .map(t=>`<span style="${e.q==='s'?'display:block':'white-space:nowrap;margin-right:13px'}">${t}</span>`).join(' ')}</b></div>`).join('')}`
@@ -887,7 +898,8 @@ const A={
   valider:()=>{P.cb(P.sel);shut(1)},
   plus:x=>{const s=cur().ex[x].s,l=s.at(-1);s.push(l?nset({k:l.k,r:l.r,rx:l.rx,i:V.ed.k==='t'?l.i:null,ti:l.ti,tr:l.tr,w:l.w}):nset({}));undo('Série ajoutée',inEd(o=>o.ex[x].s.pop()),false);chg()},
   serie:(x,y)=>{y=+y;const s=cur().ex[x].s,o=s[y],isT=V.ed.k==='t';menu(o.w?'Échauffement':'Série '+s.slice(0,y+1).filter(s=>!s.w).length,[[o.w?'Série de travail':'Échauffement',()=>{const w=o.w;if(w)delete o.w;else o.w=1;undo('Type de série changé',inEd(q=>{const z=q.ex[x].s[y];if(w)z.w=1;else delete z.w}),false);chg()}],['Dupliquer',()=>{s.splice(y+1,0,nset({...o,ok:0}));undo('Série dupliquée',inEd(q=>q.ex[x].s.splice(y+1,1)),false);chg()}],['Appliquer à toutes les séries',()=>{const b=cl(s);s.forEach(q=>{if(!!q.w===!!o.w){q.k=o.k;q.r=o.r;if(isT){q.i=o.i;if(o.rx)q.rx=o.rx;else delete q.rx}}});undo('Valeurs appliquées à toutes les séries.',inEd(q=>q.ex[x].s=b));chg()}],['Supprimer',()=>{noAsk();s.splice(y,1);undo('Série supprimée.',inEd(q=>q.ex[x].s.splice(y,0,o)));chg()},1]])},
-  menuEx:x=>{x=+x;const ex=cur().ex,o=ex[x],mv=d=>()=>{noAsk();ex.splice(x,1);ex.splice(x+d,0,o);undo('Exercice déplacé',inEd(q=>{const[z]=q.ex.splice(x+d,1);q.ex.splice(x,0,z)}),false);chg()};menu(E(o.e).n,[lastIn(cur(),V.ed.k,x)&&!o.s.some(s=>s.ok)&&['Recopier la dernière fois',()=>A.reprendre(x)],o.sp&&['Régler',()=>A.spCfg(x),0,0,1],o.sp&&V.ed.k==='l'&&!o.s[0].ok&&['Valider sans minuteur',()=>A.spVal(x)],['Historique',()=>fiche(o.e),0,0,1],V.ed.k==='t'&&!o.em&&!o.sp&&['Fourchette de reps',()=>A.fourch(x),0,0,1],x&&['Monter',mv(-1)],x<ex.length-1&&['Descendre',mv(1)],!o.sp&&['Remplacer',()=>pick(([e])=>{const b=cl(o);noAsk();o.e=e;o.s.forEach(s=>{s.k=null;delete s.ok});undo(E(b.e).n+' remplacé.',inEd(q=>q.ex[x]=b));chg()},true),0,0,1],['Retirer',()=>{noAsk();ex.splice(x,1);undo(E(o.e).n+' retiré.',inEd(q=>q.ex.splice(x,0,o)));chg()},1]])},
+  menuEx:x=>{x=+x;const ex=cur().ex,o=ex[x],mv=d=>()=>{noAsk();ex.splice(x,1);ex.splice(x+d,0,o);undo('Exercice déplacé',inEd(q=>{const[z]=q.ex.splice(x+d,1);q.ex.splice(x,0,z)}),false);chg()};menu(E(o.e).n,[lastIn(cur(),V.ed.k,x)&&!o.s.some(s=>s.ok)&&['Recopier la dernière fois',()=>A.reprendre(x)],o.sp&&['Régler',()=>A.spCfg(x),0,0,1],o.sp&&V.ed.k==='l'&&!o.s[0].ok&&['Valider sans minuteur',()=>A.spVal(x)],['Historique',()=>fiche(o.e),0,0,1],!o.sp&&['Réglage machine',()=>A.mach(o.e),0,0,1],V.ed.k==='t'&&!o.em&&!o.sp&&['Fourchette de reps',()=>A.fourch(x),0,0,1],x&&['Monter',mv(-1)],x<ex.length-1&&['Descendre',mv(1)],!o.sp&&['Remplacer',()=>pick(([e])=>{const b=cl(o);noAsk();o.e=e;o.s.forEach(s=>{s.k=null;delete s.ok});undo(E(b.e).n+' remplacé.',inEd(q=>q.ex[x]=b));chg()},true),0,0,1],['Retirer',()=>{noAsk();ex.splice(x,1);undo(E(o.e).n+' retiré.',inEd(q=>q.ex.splice(x,0,o)));chg()},1]])},
+  mach:id=>{const e=E(id),r=rgl(id);dlg(2,h(e.n),(e.q==='p'?['p','a','x']:['a','p','x']).map((k,i)=>`<label class="fl"${i?'':' style="margin-top:0"'}><span>${RG[k]}</span><input class="fld" id="rg-${k}" data-rg="${k}" data-x="${h(id)}" value="${h(r[k])}" maxlength="24" autocomplete="off" autocapitalize="sentences"></label>`).join(''),'<button class="b" data-a="ferme" data-x="2">OK</button>')},
   fourch:x=>{const s=cur().ex[x].s.find(s=>!s.w)||{};dlg(2,'Fourchette de reps',`<div style="display:flex;gap:13px"><label class="fl" style="flex:1;margin:0"><span>De</span><input class="fld" id="fa" inputmode="numeric" value="${f(s.r)}" autocomplete="off" aria-describedby="fe"></label><label class="fl" style="flex:1;margin:0"><span>À</span><input class="fld" id="fb" inputmode="numeric" value="${f(s.rx)}" autocomplete="off" aria-describedby="fe"></label></div><p class="er" id="fe" style="margin-top:8px"></p>`,`<button class="g" data-a="ferme" data-x="2">Annuler</button><button class="b" data-a="fourchOk" data-x="${x}">Appliquer</button>`)},
   fourchOk:x=>{const a=read('r',$('#fa').value,true),b=read('r',$('#fb').value,true);if(!(a.v>0&&b.v>a.v))return bad('#fe','Note deux nombres, le plus petit d’abord. Par exemple 8 et 12.','#fa');const s=cur().ex[x].s,o=cl(s);s.forEach(q=>{if(!q.w){q.r=a.v;q.rx=b.v}});shut(2);undo('Fourchette appliquée.',inEd(q=>q.ex[x].s=o));chg()},
   copier:(x,y)=>{x=+x;const o=cur(),s=o.ex[x].s[y],b=cl(s),p=nth(lastIn(o,V.ed.k,x),o.ex[x].s,+y);s.k=p.k;s.r=p.r;delete s.rx;if(V.ed.k==='t')s.i=p.i;undo('Dernière fois recopiée',inEd(q=>q.ex[x].s[y]=b),false);chg()},
@@ -944,6 +956,7 @@ document.addEventListener('input',e=>{const t=e.target,{c,x,y}=t.dataset;
   if(c&&V.ed){const q=read(c,t.value,V.ed.k==='l'),s=cur().ex[x].s[y];err(x,y,c,q.er);s[c]=q.v??null;if(c==='r'){if(q.rx)s.rx=q.rx;else delete s.rx}if(c==='i'&&q.v!=null&&V.ask===x+'-'+y)noAsk();touch(V.ed.k,V.ed.id);row1(x,y);
     /* pas de décharge : la charge saisie passe aux séries suivantes non validées */
     if(c==='k'&&q.v!=null&&!s.w)cur().ex[x].s.forEach((z,j)=>{if(j>+y&&!z.w&&!z.ok&&z.k!==q.v){z.k=q.v;err(x,j,'k','');row1(x,j)}})}
+  else if(t.dataset.rg){const id=t.dataset.x,k='g-'+id,r={...rgl(id),[t.dataset.rg]:t.value.trim()};if(r.a||r.p||r.x)S.r[k]=r;else delete S.r[k];touch('r',k);const x=rgTx(id);$$('.mc').forEach(b=>{if(b.dataset.x===id){b.textContent=x||'+ Réglage machine';b.classList.toggle('on',!!x)}})}
   else if(t.id==='snom'){cur().nom=t.value;touch(V.ed.k,V.ed.id);$('#ttl').textContent=t.value||'Sans nom'}
   else if(t.id==='cg'){C.g=t.value||null;C.i=null;curve()}
   else if(t.id==='xn'||t.id==='xq'){X.dirty=true;$('#xne').textContent=''}
@@ -972,7 +985,10 @@ addEventListener('resize',curve);
 const snap=()=>{};
 const start=d=>{const x=location.hash.slice(1);if(d?.v)Object.assign(V,{v:d.v,ed:d.ed||null,rt:d.rt||null,scope:d.scope||'semaine',back:d.back||null});else if(x)route(x);render();connect();if(EM){if(EM.end==null)emRun();emTick();rVol()}else if(WU){wuRun();wuTick();rVol()}};
 start();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const VER='20261227232004';let vu=Date.now();
+const maj=async()=>{try{const r=await(await caches.open('carnet-1')).match('./'),v=/const VER='(\d+)'/.exec(r?await r.text():'')?.[1];if(v>VER&&!EM&&!WU&&!busyUI()&&!$('dialog[open]')){store();location.reload()}}catch{}};
+const vus=()=>{for(const s of[3,8,21,55])setTimeout(maj,s*1000)};
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});vus();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-vu>600000){vu=Date.now();fetch('./').catch(()=>{});vus()}})}
 }
 </script>
 </body>
