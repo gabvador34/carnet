@@ -132,8 +132,8 @@ body[data-v=volume] .vg{background:var(--soft);border-radius:var(--r);padding:13
 /* progression */
 .pg{background:var(--soft);border-radius:var(--r);padding:21px 13px;margin-top:13px}.pgh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 13px}.pg h2{font-size:1.375rem;margin:0 0 0 8px}.pg .fld{margin-top:13px}.pgh .fld{width:auto;margin:0;font-weight:600}.pg .mn{padding:5px 8px}.pg .mn:first-of-type{border-top:0}.pg .rm{margin-top:13px}.mn .vl{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.mn .vl.lnk{color:var(--link);font-weight:500}
 .rme{display:flex;gap:8px}.rme .fl{flex:1;margin:0}.rml{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);min-height:var(--tap)}.rml b{font-weight:600;font-variant-numeric:tabular-nums}.rml .i{margin-right:-13px;color:var(--mut)}#rcv{margin-bottom:13px}
-.pg .cr{padding:0 8px;min-height:3.6em}.pg .cv{height:15rem}.pg>.sm{padding:8px 8px 0}
-@media(min-width:900px){.pg{padding:34px}.pg h2{margin:0}.pg .cr{padding-inline:0}.pg>.sm{padding-inline:0}.pg .fld{max-width:26rem}.pg .cv{height:19rem}}
+.pg .cr{padding:0 8px;min-height:3.6em}.pg .cv{height:15rem}#pgb>.sm{padding:8px 8px 0}
+@media(min-width:900px){.pg{padding:34px}.pg h2{margin:0}.pg .cr{padding-inline:0}#pgb>.sm{padding-inline:0}.pg .fld{max-width:26rem}.pg .cv{height:19rem}}
 @media(min-width:900px){body[data-v=volume] .vg{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:34px;align-items:center}body[data-v=volume] .vb{margin:0}}
 </style>
 <aside id="vol" aria-label="Volume par muscle"></aside>
@@ -811,8 +811,10 @@ const pgPts=()=>{const m=PG[G1.m],L=logs().filter(l=>l.f).reverse(),W={},o=[];if
   for(const l of L){const w=W[day(lun(l.d))]??={y:0,n:0};w.y+=m.y(l,G1.mu);w.n++;if(G1.m==='d'&&dur(l).e)w.e=(w.e||0)+1}
   const fin=+lun(L.at(-1).d);for(let d=lun(L[0].d);+d<=fin;d=midi(d,7)){const w=W[day(d)]||{y:0,n:0};o.push({...w,d:+d,y:Math.round(w.y*10)/10})}return o.slice(-52)};
 const pgMu=()=>{const v=newVol();for(const l of logs())if(l.f)addVol(v,l.ex,{done:true});return Object.keys(M).filter(m=>tot(m,v.m[m])>=.05)};
-const pgHtml=()=>{const m=PG[G1.m],mu=G1.m==='s'?pgMu():[];if(G1.mu&&G1.m==='s'&&!mu.includes(G1.mu))G1.mu='';
-  return`<section class="pg" aria-labelledby="pgt"><div class="pgh"><h2 id="pgt">Progression</h2><select class="fld" id="pgs" aria-label="Courbe">${Object.entries(PG).map(([k,p])=>`<option value="${k}"${k===G1.m?' selected':''}>${p.n}</option>`).join('')}</select></div>${G1.m==='p'?rmHtml():`${mu.length?`<select class="fld" id="pgm" aria-label="Muscle"><option value="">Tous les muscles</option>${mu.map(k=>`<option value="${k}"${k===G1.mu?' selected':''}>${M[k]}</option>`).join('')}</select>`:''}<p class="cr" id="pgr"></p><svg class="cv" id="pgv" role="img" tabindex="0"></svg><p class="sm mut">${m.i}</p>`}</section>`};
+const pgHtml=()=>`<section class="pg" aria-labelledby="pgt"><div class="pgh"><h2 id="pgt">Progression</h2><select class="fld" id="pgs" aria-label="Courbe">${Object.entries(PG).map(([k,p])=>`<option value="${k}"${k===G1.m?' selected':''}>${p.n}</option>`).join('')}</select></div><div id="pgb">${pgBody()}</div></section>`;
+/* Le choix de la courbe ne redessine que le bas : le menu déroulant, laissé en place, se ferme normalement */
+const pgBody=()=>{const m=PG[G1.m],mu=G1.m==='s'?pgMu():[];if(G1.mu&&G1.m==='s'&&!mu.includes(G1.mu))G1.mu='';
+  return G1.m==='p'?rmHtml():`${mu.length?`<select class="fld" id="pgm" aria-label="Muscle"><option value="">Tous les muscles</option>${mu.map(k=>`<option value="${k}"${k===G1.mu?' selected':''}>${M[k]}</option>`).join('')}</select>`:''}<p class="cr" id="pgr"></p><svg class="cv" id="pgv" role="img" tabindex="0"></svg><p class="sm mut">${m.i}</p>`};
 function pgDraw(){
   const v=$('#pgv');if(!v)return;const m=PG[G1.m],pts=G1.pts=pgPts(),no=!pts.some(p=>p.y),mn=m.u==='min';v.style.display=no?'none':'';if(no){G1.pts=[];G1.x=null;$('#pgr').innerHTML='<span class="mut">Pas encore de données. La courbe se remplit à chaque séance terminée.</span>';return}
   plot(v,G1,1,mn);const p=pts[G1.i],q=pts[G1.i-1],u=y=>mn?hm(Math.round(y)):fk(y)+' '+(m.u==='séries'&&y<2?'série':m.u),g=q?p.y-q.y:0,cu=day(lun(Date.now()))===day(p.d);
@@ -1183,7 +1185,7 @@ document.addEventListener('input',e=>{const t=e.target,{c,x,y,d}=t.dataset;
     if(c==='k'&&q.v!=null&&!s.w)cur().ex[x].s.forEach((z,j)=>{if(j>+y&&!z.w&&!z.ok&&z.k!==q.v){z.k=q.v;err(x,j,'k','');row1(x,j)}})}
   else if(t.dataset.rg){const id=t.dataset.x,k='g-'+id,r={...rgl(id),[t.dataset.rg]:t.value.trim()};if(r.a||r.p||r.x)S.r[k]=r;else delete S.r[k];touch('r',k);const x=rgTx(id);$$('.mc[data-a=mach]').forEach(b=>{if(b.dataset.x===id){b.textContent=x||'+ Réglage machine';b.classList.toggle('on',!!x)}})}
   else if(t.id==='snom'){cur().nom=t.value;touch(V.ed.k,V.ed.id);$('#ttl').textContent=t.value||'Sans nom'}
-  else if(t.id==='pgs'){G1.m=t.value;G1.i=null;rVol()}
+  else if(t.id==='pgs'){G1.m=t.value;G1.i=null;$('#pgb').innerHTML=pgBody();pgDraw()}
   else if(t.id==='pgm'){G1.mu=t.value;G1.i=null;pgDraw()}
   else if(t.id==='rmv')$('#rme').textContent=''
   else if(t.id==='cg'){C.g=t.value||null;C.i=null;curve()}
@@ -1219,7 +1221,7 @@ addEventListener('resize',()=>{curve();pgDraw();rcDraw()});
 const snap=()=>{};
 const start=d=>{const x=location.hash.slice(1);if(d?.v)Object.assign(V,{v:d.v,ed:d.ed||null,rt:d.rt||null,scope:d.scope||null,back:d.back||null});else if(x)route(x);render();connect();if(RP){rpRun();rpTick()}if(EM){if(EM.end==null)emRun();emTick();rVol()}else if(WU){wuRun();wuTick();rVol()}};
 start();
-const VER='20261228141739';let vu=Date.now();
+const VER='20261228142110';let vu=Date.now();
 const maj=async()=>{try{const r=await(await caches.open('carnet-3')).match('./'),v=/const VER='(\d+)'/.exec(r?await r.text():'')?.[1];if(v>VER&&!EM&&!WU&&!RP&&!busyUI()&&!$('dialog[open]')){store();location.reload()}}catch{}};
 const vus=()=>{for(const s of[3,8,21,55])setTimeout(maj,s*1000)};
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});vus();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-vu>60000){vu=Date.now();fetch('./').catch(()=>{});vus()}})}
