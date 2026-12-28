@@ -412,14 +412,14 @@ lfi|Retour aux clavicules|ly||1|30|s`.split('\n').forEach(l=>{const[id,n,c,g,x,q
 /* Routines fournies : copiées dans S.w dès qu'on les modifie. j = suivie chaque jour. Dose : « 40 », ou « 40s » pour changer aussi l'unité */
 const rt0=(id,nom,c,l,o)=>({id,nom,c,...o,ex:l.split(' ').map(t=>{const[,e,q,y]=/^(\w+?)(?::(\d+)([srm]?))?$/.exec(t),w=W0[e];return{e,x:w.x,q:+q||w.q,y:y||w.y}})});
 /* sp = échauffement de sprint : proposé d'office aux séances qui en contiennent, un par matériel */
-const RT0={lym:rt0('lym','Drainage lymphatique',0,'vbr vta vse cbr:40s vro vba vge vsa jac lre:40',{j:1,v:2}),
+const RT0={lym:rt0('lym','Routine réveil',0,'vbr:20 vta:30 cbr:20s vro:40 vba:30 vge:20 vsa:40 jac:20',{j:1,v:3}),
   esn:rt0('esn','Sprint sans matériel',1,'foo:240 chv bav bla fro mge ska jte pog bon a60 a80 a90',{sp:1}),
   esc:rt0('esc','Sprint corde à sauter',2,'cor chv bav bla fro mge ska jte pog bon a60 a80 a90',{sp:1}),
   ese:rt0('ese','Sprint élastique',3,'foo:240 bav bla mla mon fhe mge ska pog a60 a80 a90',{sp:1}),
   esr:rt0('esr','Sprint rouleau',4,'foo:180 rmo:45 ris:45 rqu:45 rfe:45 bav bla fro mge ska pog a60 a80 a90',{sp:1}),
   est:rt0('est','Sprint complet',5,'cor rmo:45 ris:45 bav fro mla fhe mge ska jte pog bon a60 a80 a90',{sp:1})};
-/* La première version de cette routine était faite de massages (pas de v) : une copie qui ne contient que ça, ou effacée, passe à la nouvelle. Les jours déjà faits restent. */
-const MAS='lre lcl lco lor lai lbr lve lan lcu lmo lfi'.split(' '),neuf=()=>{const l=S.w.lym;if(l&&!l.v&&(l.z||l.ex.every(x=>MAS.includes(x.e)))){l.ex=JSON.parse(JSON.stringify(RT0.lym.ex));l.v=2;delete l.z}};
+/* Anciennes versions de cette routine : des massages (pas de v), puis 9 min debout (v 2). Une copie jamais retouchée passe à la nouvelle ; une copie retouchée garde ses exercices et ne prend que le nom. Les jours déjà faits restent. */
+const MAS='lre lcl lco lor lai lbr lve lan lcu lmo lfi'.split(' '),V2='vbr40 vta45 vse30 cbr40 vro60 vba60 vge45 vsa60 jac45 lre40',neuf=()=>{const l=S.w.lym;if(!l||l.v>2)return;if(l.v?l.ex.map(x=>x.e+x.q).join(' ')===V2:l.z||l.ex.every(x=>MAS.includes(x.e))){l.ex=JSON.parse(JSON.stringify(RT0.lym.ex));if(!l.v)delete l.z}if(l.nom==='Drainage lymphatique')l.nom=RT0.lym.nom;l.v=3};
 /* Départs de sprint */
 const DP0=['Debout','3 appuis','À genoux','Allongé','Lancé','En côte','Starting-blocks'];
 const J=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],JC=['L','Ma','Me','J','V','S','D'];
@@ -778,7 +778,7 @@ const LIM={iv:()=>Z.sp?[Z.md==='r'?120:60,600,15]:[60,300,15],n:[1,60,1],nd:[0,6
 const zUp=not=>{const P=(id,v)=>{const e=$('#z-'+id);if(!e||e===not)return;if(e.tagName==='INPUT'){e.value=v;e.removeAttribute('aria-invalid')}else e.textContent=v};
   if(Z.iv){P('iv',mmss(Z.iv));const g=$('#z-r');if(g){const[a,b]=lim('iv');g.min=a;g.max=b;g.value=Z.iv;g.style.setProperty('--p',(Z.iv-a)/(b-a)*100+'%');g.setAttribute('aria-valuetext',mmss(Z.iv))}}
   P('n',Z.n);P('k',f(Z.k||0));P('m',Z.m);P('it',Z.it);P('x',Z.x);
-  if(Z.y){P('q',Z.y==='s'?mmss(Z.q):Z.q);P('ql',{s:'Durée',r:'Reps',m:'Mètres'}[Z.y]);$('#z-sx').hidden=Z.y==='s'}
+  if(Z.y){P('q',Z.y==='s'?mmss(Z.q):Z.q);{const l={s:'Durée',r:'Reps',m:'Mètres'}[Z.y];P('ql',l);$$('#d2 [data-a=pas][data-x=q]').forEach(b=>b.setAttribute('aria-label',l+(b.dataset.y>0?', plus':', moins')))}$('#z-sx').hidden=Z.y==='s'}
   else if(Z.sp)P('t',f(Z.n*Z.m)+' m'+(Z.n>1?' · '+f(Math.round(Z.iv*(Z.n-1)/6)/10)+' min':''));
   else if(Z.r){P('q',Z.r);P('t',f(Math.round(Z.iv*Z.n/6)/10)+' min · '+Z.n*Z.r*rnd(E(Z.e))+' reps')}};
 const stp=(k,l,o,x='')=>`<div class="stp"${x}><span${k==='q'&&Z.y?' id="z-ql"':''}>${l}</span><div><button class="rd" data-a="pas" data-x="${k}" data-y="-1" aria-label="${l}, moins">${ic(I.moins)}</button>${o||`<output id="z-${k==='r'?'q':k}"></output>`}<button class="rd" data-a="pas" data-x="${k}" data-y="1" aria-label="${l}, plus">${ic(I.plus)}</button></div></div>`;
@@ -902,7 +902,7 @@ const err=(x,y,c,m)=>{const i=$(`#s-${x}-${y}-${c}`);$(`#er-${x}-${y}`).textCont
 const noAsk=()=>{V.ask=null;$('.rir')?.remove()};
 const A={
   page:x=>{if(x==='volume'){if(V.v!=='volume')V.back=V.v;go('volume')}else if(x==='seances'&&V.v==='seances'&&V.ed)A.fermer();else go(x,V.ed?.k==='l'&&S.l[V.ed.id]?.f?null:undefined)},
-  pas:(k,d)=>{const[a,b,p]=lim(k),v=Z[k]||0;Z[k]=Math.min(b,Math.max(a,k!=='m'?v+d*p:d>0?(Math.floor(v/p)+1)*p:(Math.ceil(v/p)-1)*p));zUp();if(k==='nd')spListe()},
+  pas:(k,d)=>{let[a,b,p]=lim(k);const v=Z[k]||0,s=k==='q'&&Z.y==='s';if(s){a=5;p=(d>0?v<60:v<=60)?5:15}Z[k]=Math.min(b,Math.max(a,k!=='m'&&!s?v+d*p:d>0?(Math.floor(v/p)+1)*p:(Math.ceil(v/p)-1)*p));zUp();if(k==='nd')spListe()},
   emOk:()=>{const z={k:Z.k||null,r:Z.r,n:Z.n,iv:Z.iv},cb=zcb;shut(2);cb(z)},
   lancer:x=>{x=+x;if(EM)return emOpen();if(WU)wuEnd(true);const o=cur(),z=o.ex[x],s=z.s[0];audio();EM={l:o.id,x,e:z.e,iv:s.iv,n:s.n,t0:Date.now()+10000,pa:null,i:-1,c:null,mu:false,...(z.sp?{sp:1,md:s.md,j:0,lt:Math.min(s.iv,Math.max(30,Math.round(s.m/3)))}:{})};emSave();emRun();emOpen()},
   emOpen:()=>{audio();emOpen()},
@@ -966,7 +966,7 @@ const A={
   supR:id=>{const r=cl(WR(id));if(RT0[id])S.w[id]={...cl(r),z:1};else delete S.w[id];touch('w',id);V.rt=null;go('echauffements');undo('Routine supprimée.',()=>{S.w[id]=r;touch('w',id);render()})},
   wAjout:()=>pick(ids=>{const r=S.w[V.rt];r.ex.push(...ids.map(e=>{const w=WE(e);return{e,x:w.x||1,q:w.q||10,y:w.y||'r'}}));touch('w',r.id);render()},false,{w:1}),
   wDose:i=>{const r=S.w[V.rt],s=r.ex[i];wForm(WE(s.e).n,s,0,z=>{Object.assign(s,z);touch('w',r.id);render()})},
-  menuW:i=>{i=+i;const r=S.w[V.rt],s=r.ex[i],e=WE(s.e),up=()=>{touch('w',r.id);render()},mv=d=>()=>{r.ex.splice(i,1);r.ex.splice(i+d,0,s);up()};menu(e.n,[['Dose',()=>A.wDose(i),0,0,1],e.o&&['Nom et matériel',()=>wForm('Exercice',e,1,z=>{Object.assign(e,z);touch('w',e.id);render()}),0,0,1],i&&['Monter',mv(-1)],i<r.ex.length-1&&['Descendre',mv(1)],r.ex.length>2&&['Réorganiser',()=>ordR(r.id),0,0,1],['Retirer',()=>{r.ex.splice(i,1);up();undo(e.n+' retiré.',()=>{r.ex.splice(i,0,s);up()})},1],e.o&&['Supprimer de mes exercices',()=>{e.z=1;touch('w',e.id);undo('Exercice supprimé de la liste.',()=>{delete e.z;touch('w',e.id)})},1]])},
+  menuW:i=>{i=+i;const r=S.w[V.rt],s=r.ex[i],e=WE(s.e),up=()=>{touch('w',r.id);render()},mv=d=>()=>{r.ex.splice(i,1);r.ex.splice(i+d,0,s);up()};menu(e.n,[['Durée ou reps',()=>A.wDose(i),0,0,1],e.o&&['Nom et matériel',()=>wForm('Exercice',e,1,z=>{Object.assign(e,z);touch('w',e.id);render()}),0,0,1],i&&['Monter',mv(-1)],i<r.ex.length-1&&['Descendre',mv(1)],r.ex.length>2&&['Réorganiser',()=>ordR(r.id),0,0,1],['Retirer',()=>{r.ex.splice(i,1);up();undo(e.n+' retiré.',()=>{r.ex.splice(i,0,s);up()})},1],e.o&&['Supprimer de mes exercices',()=>{e.z=1;touch('w',e.id);undo('Exercice supprimé de la liste.',()=>{delete e.z;touch('w',e.id)})},1]])},
   creerW:()=>{const q=P.q.trim();P.back=true;shut(1);wForm('Nouvel exercice',{n:q,g:'',x:1,q:10,y:'r'},1,z=>{const id='w'+uid();S.w[id]={id,o:1,...z};touch('w',id);P.q='';P.sel.push(id)});$('#wn').focus()},
   zG:g=>{Z.g=g;$$('[data-a=zG]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===g))},
   zY:y=>{if(Z.y!==y){Z.y=y;Z.q={s:30,r:10,m:20}[y];if(y==='s')Z.x=1}$$('[data-a=zY]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===y));zUp()},
@@ -1083,7 +1083,7 @@ addEventListener('resize',curve);
 const snap=()=>{};
 const start=d=>{const x=location.hash.slice(1);if(d?.v)Object.assign(V,{v:d.v,ed:d.ed||null,rt:d.rt||null,scope:d.scope||'semaine',back:d.back||null});else if(x)route(x);render();connect();if(EM){if(EM.end==null)emRun();emTick();rVol()}else if(WU){wuRun();wuTick();rVol()}};
 start();
-const VER='20261228122914';let vu=Date.now();
+const VER='20261228124648';let vu=Date.now();
 const maj=async()=>{try{const r=await(await caches.open('carnet-3')).match('./'),v=/const VER='(\d+)'/.exec(r?await r.text():'')?.[1];if(v>VER&&!EM&&!WU&&!busyUI()&&!$('dialog[open]')){store();location.reload()}}catch{}};
 const vus=()=>{for(const s of[3,8,21,55])setTimeout(maj,s*1000)};
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});vus();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-vu>60000){vu=Date.now();fetch('./').catch(()=>{});vus()}})}
