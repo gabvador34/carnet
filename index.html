@@ -172,8 +172,8 @@ dialog::backdrop{background:rgb(0 0 0/.4)}dialog[open]{display:block;overflow:hi
 @media(pointer:coarse){html:has(dialog[open]){overflow:hidden}}dialog>.dh{touch-action:none}
 /* choix en pastilles, échauffement */
 .chb{border-top:1px solid var(--line);padding:13px 0}.chb>span{display:block;padding-bottom:8px}.chs{display:flex;flex-wrap:wrap;gap:8px}.ch{min-height:var(--tap);min-width:var(--tap);padding:0 13px;border-radius:99px;background:var(--fill);font-weight:500;font-size:.95rem;display:inline-grid;place-items:center}.ch:hover{background:var(--fil2)}.ch:active{transform:scale(.96)}.ch[aria-pressed=true]{background:var(--blue);color:var(--on)}
-.db>.chs{padding-bottom:13px}.db>.seg+.stp{margin-top:13px}.db>.stp:first-child{border-top:0}.mn>span:first-child{flex:1}.mn b{display:block;font-weight:500;line-height:1.3}.mn[disabled]{opacity:.5}.mn>.mut{text-align:right}
-.db .fam{font-size:.9rem;color:var(--mut);margin:0;padding:21px 21px 5px}.li.lnk{color:var(--link);font-weight:500}.li>button:first-child{flex:1;text-align:left;min-height:var(--tap)}.li>.i{margin-right:-13px}
+.db>.chs{padding-bottom:13px}.db>.seg+.stp{margin-top:13px}.db>.stp:first-child{border-top:0}.mn>span:first-child{flex:1}.mn b{display:block;font-weight:500;line-height:1.3}.mn[disabled]{opacity:.5}.mn.wg{padding:8px 0}.mn>.mut{text-align:right}
+.db .fam{font-size:.9rem;color:var(--mut);margin:0;padding:21px 21px 5px}.li.lnk,.mn.lnk{color:var(--link);font-weight:500}.li>button:first-child{flex:1;text-align:left;min-height:var(--tap)}.li>.i{margin-right:-13px}
 .wd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 13px;background:var(--soft);border-radius:var(--r);padding:13px 21px;margin-bottom:13px}.wd b{font-weight:600;flex:none}.wd span{color:var(--mut);text-align:right}.rw.t{padding-left:21px}.rt{height:13px}
 /* EMOM : minuteur plein écran */
 #d3{width:100%;height:100%;max-height:none;border-radius:0;margin:0;overflow-y:auto}#d3[open]{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:13px 21px calc(34px + env(safe-area-inset-bottom,0px))}
@@ -332,7 +332,7 @@ sis|Sissy squat|c|qu|
 mol|Mollets une jambe|c|mo|`.split('\n').forEach(l=>{const[id,n,q,d,i]=l.split('|');B[id]={n,q,d:d.split(','),i:i?i.split(','):[]}});
 B.spr={n:'Sprint',q:'s',d:['is','fe'],i:['ad','qu','mo']};
 /* Échauffement. id | nom | famille | matériel | séries | dose | unité (s secondes, r reps, m mètres) */
-const WG={c:'Corde à sauter',e:'Élastique',r:'Rouleau'},WC={p:'Mes exercices',ca:'Cardio',ro:'Rouleau',mo:'Mobilité',ac:'Activation',ga:'Gammes',pl:'Pliométrie',al:'Accélérations',ly:'Drainage'};
+const WG={c:'Corde à sauter',e:'Élastique',r:'Rouleau'},WC={p:'Mes exercices',ca:'Cardio',ro:'Rouleau',mo:'Mobilité',ac:'Activation',ga:'Gammes',pl:'Pliométrie',al:'Accélérations',re:'Réveil',ly:'Automassage'};
 const W0={};`cor|Corde à sauter|ca|c|1|180|s
 foo|Footing léger|ca||1|300|s
 jac|Jumping jacks|ca||1|45|s
@@ -391,7 +391,14 @@ a60|Accélération à 60 %|al||1|30|m
 a80|Accélération à 80 %|al||1|30|m
 a90|Accélération à 90 %|al||1|30|m
 ldr|Ligne droite progressive|al||2|60|m
-lre|Respiration ventrale|ly||1|60|s
+vbr|Grandes respirations, bras levés|re||1|40|s
+vta|Rebonds sur les talons|re||1|45|s
+vse|Secouer bras et jambes|re||1|30|s
+vro|Rotations du buste|re||1|60|s
+vba|Balancés de bras|re||1|60|s
+vge|Montées de genoux sur place|re||1|45|s
+vsa|Sauts sur place|re||1|60|s
+lre|Respiration ventrale|re||1|60|s
 lcl|Creux des clavicules|ly||1|30|s
 lco|Côtés du cou, vers le bas|ly||1|30|s
 lor|Derrière les oreilles, vers le bas|ly||1|30|s
@@ -402,8 +409,17 @@ lan|Pli de l’aine, l’un puis l’autre|ly||1|60|s
 lcu|Cuisses, vers l’aine|ly||1|60|s
 lmo|Mollets et genoux, vers le haut|ly||1|60|s
 lfi|Retour aux clavicules|ly||1|30|s`.split('\n').forEach(l=>{const[id,n,c,g,x,q,y]=l.split('|');W0[id]={n,c,g,x:+x,q:+q,y}});
-/* Routines fournies : copiées dans S.w dès qu'on les modifie. j = suivie chaque jour */
-const RT0={lym:{id:'lym',nom:'Drainage lymphatique',j:1,c:0,ex:'lre,lcl,lco,lor,lai,lve,lan,lcu,lmo,lfi'.split(',').map(e=>({e,x:1,q:W0[e].q,y:'s'}))}};
+/* Routines fournies : copiées dans S.w dès qu'on les modifie. j = suivie chaque jour. Dose : « 40 », ou « 40s » pour changer aussi l'unité */
+const rt0=(id,nom,c,l,o)=>({id,nom,c,...o,ex:l.split(' ').map(t=>{const[,e,q,y]=/^(\w+?)(?::(\d+)([srm]?))?$/.exec(t),w=W0[e];return{e,x:w.x,q:+q||w.q,y:y||w.y}})});
+/* sp = échauffement de sprint : proposé d'office aux séances qui en contiennent, un par matériel */
+const RT0={lym:rt0('lym','Drainage lymphatique',0,'vbr vta vse cbr:40s vro vba vge vsa jac lre:40',{j:1,v:2}),
+  esn:rt0('esn','Sprint sans matériel',1,'foo:240 chv bav bla fro mge ska jte pog bon a60 a80 a90',{sp:1}),
+  esc:rt0('esc','Sprint corde à sauter',2,'cor chv bav bla fro mge ska jte pog bon a60 a80 a90',{sp:1}),
+  ese:rt0('ese','Sprint élastique',3,'foo:240 bav bla mla mon fhe mge ska pog a60 a80 a90',{sp:1}),
+  esr:rt0('esr','Sprint rouleau',4,'foo:180 rmo:45 ris:45 rqu:45 rfe:45 bav bla fro mge ska pog a60 a80 a90',{sp:1}),
+  est:rt0('est','Sprint complet',5,'cor rmo:45 ris:45 bav fro mla fhe mge ska jte pog bon a60 a80 a90',{sp:1})};
+/* La première version de cette routine était faite de massages (pas de v) : une copie qui ne contient que ça, ou effacée, passe à la nouvelle. Les jours déjà faits restent. */
+const MAS='lre lcl lco lor lai lbr lve lan lcu lmo lfi'.split(' '),neuf=()=>{const l=S.w.lym;if(l&&!l.v&&(l.z||l.ex.every(x=>MAS.includes(x.e)))){l.ex=JSON.parse(JSON.stringify(RT0.lym.ex));l.v=2;delete l.z}};
 /* Départs de sprint */
 const DP0=['Debout','3 appuis','À genoux','Allongé','Lancé','En côte','Starting-blocks'];
 const J=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],JC=['L','Ma','Me','J','V','S','D'];
@@ -603,7 +619,7 @@ const exList=()=>found(V.q,V.fm).map(id=>`<button class="li" data-a="exo" data-x
 const rExos=()=>`${finder('e',V.q,V.fm)}<div id="elist" class="gr0">${exList()}</div>`;
 
 /* ---------- Échauffements : routines ---------- */
-const WE=id=>S.w[id]?.o?S.w[id]:W0[id]||{n:'Exercice supprimé',g:''},WR=id=>S.w[id]||RT0[id],rts=()=>[...Object.values(S.w),...Object.values(RT0).filter(r=>!S.w[r.id])].filter(r=>!r.o&&!r.z).sort((a,b)=>(a.c||0)-(b.c||0)),wus=()=>rts().filter(r=>!r.j&&r.ex.length);
+const WE=id=>S.w[id]?.o?S.w[id]:W0[id]||{n:'Exercice supprimé',g:''},WR=id=>S.w[id]||RT0[id],rts=()=>[...Object.values(S.w),...Object.values(RT0).filter(r=>!S.w[r.id])].filter(r=>!r.o&&!r.z).sort((a,b)=>(a.c||0)-(b.c||0)),wus=sp=>rts().filter(r=>!r.j&&r.ex.length&&(sp||!r.sp)),aSp=o=>!!o?.ex.some(x=>x.sp);
 /* jours faits : une fiche par jour, pour que deux appareils ne s'effacent pas l'un l'autre */
 const jk=(id,t)=>'j-'+id+'-'+day(t).replace(/-/g,''),jDone=(id,t)=>!!S.r[jk(id,t)],midi=(t=Date.now(),n=0)=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
 const jStat=id=>{let d=midi(),n=0;if(!jDone(id,d))d=midi(d,-1);while(jDone(id,d)){n++;d=midi(d,-1)}const p='j-'+id+'-',a=Object.keys(S.r).filter(k=>k.startsWith(p)).map(k=>k.slice(p.length)).sort();let best=0,c=0,y=null;for(const k of a){const t=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6),12);c=y&&day(midi(y,1))===day(t)?c+1:1;y=t;best=Math.max(best,c)}return{n,best,tot:a.length}};
@@ -636,7 +652,7 @@ function rVol0(){
   if(V.m)$$(`#vol .m[data-x="${V.m}"]`).forEach(p=>p.classList.add('on'));
 }
 const rVol=()=>keep(rVol0);
-function render(){
+function render(){neuf();
   if(V.ed&&!S[V.ed.k][V.ed.id])V.ed=null;if(V.rt&&!WR(V.rt))V.rt=null;
   const y=scrollY;
   keep(()=>{
@@ -797,8 +813,23 @@ const LE='carnet-muscu-emom',LW='carnet-muscu-ech',LM='carnet-muscu-mat';let EM=
 try{EM=JSON.parse(localStorage.getItem(LE)||'null');WU=EM?null:JSON.parse(localStorage.getItem(LW)||'null');/* oublié depuis des heures */if(WU&&Date.now()-WU.g0>1e7)WU=null;if(EM?.md==='r'&&EM.end==null&&Date.now()-EM.t0>1e7)EM.end=EM.j}catch{}
 const kept=(k,o)=>{try{o?localStorage.setItem(k,JSON.stringify(o)):localStorage.removeItem(k)}catch{}},emSave=()=>kept(LE,EM),wuSave=()=>kept(LW,WU);
 const emSet=()=>{const o=EM&&S.l[EM.l];if(!o)return null;let x=o.ex[EM.x];const bon=x=>(x?.em||x?.sp)&&x.e===EM.e;if(!bon(x)){const i=o.ex.findIndex(x=>bon(x)&&!x.s[0].ok);if(i<0)return null;EM.x=i;x=o.ex[i];emSave()}return x.s[0]};
-const audio=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
-const beep=(hz,d,v=.6)=>{if(!ac||(EM||WU)?.mu)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=hz;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+/* 'ambient' : par-dessus la musique, sans la couper. L'interrupteur silencieux de l'iPhone le coupe ('playback' sonnerait quand même, mais arrêterait la musique). */
+const audio=()=>{try{const a=navigator.audioSession;if(a&&a.type!=='ambient')a.type='ambient'}catch{}try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
+/*SONS*/
+/* sortie commune : un écrêtage doux, pour frapper fort sans grésiller sur le haut-parleur du téléphone */
+const bus=c=>{if(c.sortie)return c.sortie;const p=c.createWaveShaper(),g=c.createGain();p.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*3.2));p.oversample='2x';g.gain.value=.97;p.connect(g).connect(c.destination);return c.sortie=p};
+const note=(c,t,w,f0,f1,d,v)=>{const o=c.createOscillator(),g=c.createGain();o.type=w;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(d,.07));g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(bus(c));o.start(t);o.stop(t+d+.02)};
+const clac=(c,t,d,v)=>{const n=Math.round(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=700;g.gain.value=v;s.connect(f).connect(g).connect(bus(c));s.start(t)};
+/* corne : un accord cuivré qui monte d'un coup, avec beaucoup d'énergie entre 1 et 4 kHz */
+const corne=(c,t,d)=>{for(const[f,v]of[[784,.2],[1175,.2],[1568,.16],[2349,.12]]){note(c,t,'sawtooth',f*.75,f,d,v);note(c,t,'square',f*.754,f*1.005,d,v*.6)}};
+const SON={/* 3, 2, 1 */top:(c,t)=>note(c,t,'sine',988,988,.16,.13),
+  /* départ : claquement de pistolet et coup grave, puis corne d'une seconde */go:(c,t)=>{clac(c,t,.12,1.6);note(c,t,'sine',220,60,.2,.5);corne(c,t+.03,1)},
+  /* 10 s avant un sprint */pret:(c,t)=>{for(const k of[0,.2])note(c,t+k,'sine',740,740,.13,.12)},
+  fin:(c,t)=>{corne(c,t,.2);corne(c,t+.3,.2);corne(c,t+.6,1)}};
+/*FIN SONS*/
+const son=k=>{if(!ac||EM?.mu)return;try{if(ac.state!=='running')ac.resume();SON[k](ac,ac.currentTime+.005)}catch{}};
+/* sons doux : échauffement et routine du matin */
+const beep=(hz,d,v=.6)=>{if(!ac||WU?.mu)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=hz;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
 const awake=async on=>{try{if(on&&!wl)wl=await navigator.wakeLock.request('screen');else if(!on&&wl){await wl.release();wl=null}}catch{wl=null}};
 /* tout vient de l'heure réelle : une page mise en veille se remet juste au retour */
 const emNow=()=>{const t=((EM.pa||Date.now())-EM.t0)/1000;if(EM.md==='r')return t>=0?{i:EM.j,run:t}:EM.j?{i:EM.j,left:-t,span:EM.iv}:{pre:-t,i:0};
@@ -808,12 +839,14 @@ const stripTx=(k,t)=>{const s=$('#strip');if(s.hidden)return;const x=$('span',s)
 const emStrip=()=>{if(!EM||$('#strip').hidden)return;const q=EM.end!=null?{fin:1}:emNow(),N=EM.sp?'Sprint':'EMOM';stripTx('em',q.fin?(EM.sp?'Sprints terminés':'EMOM terminé'):q.pre!=null?'Départ dans '+Math.ceil(q.pre):`${N} ${q.i+1} / ${EM.n}${q.run!=null?'':' · '+mmss(Math.ceil(q.left))}${EM.pa?' · pause':''}`)};
 /* sprint affiché : celui qu'on attend ; après un départ, le suivant au bout de 15 s */
 const spLab=(q,s)=>spX(spv(s,EM.md==='r'||q.pre!=null||q.span-q.left<15?q.i:Math.min(EM.n-1,q.i+1)));
+/* éclair plein écran au départ : l'iPhone ne vibre pas depuis une page */
+const flash=()=>{const d=$('#d3'),b={backgroundColor:'#2DA7FF'};if(d.open)d.animate?.([b,{...b,offset:.35},{backgroundColor:getComputedStyle(d).backgroundColor}],900)};
 function emTick(){
   if(!EM)return;const s=emSet();if(!s){emStop();return rVol()}if(EM.end!=null)return;
-  const q=emNow();if(q.fin){beep(1175,.9);navigator.vibrate?.([200,90,200,90,400]);return emEnd(EM.n)}
+  const q=emNow();if(q.fin){son('fin');navigator.vibrate?.([200,90,200,90,400]);return emEnd(EM.n)}
   const run=q.run!=null,c=run?Math.floor(q.run):Math.ceil(q.pre??q.left),last=EM.md!=='r'&&q.i===EM.n-1;
-  if(!EM.pa&&c!==EM.c){if((EM.md==='r'?run:q.pre==null)&&q.i!==EM.i){EM.i=q.i;beep(1175,.5);navigator.vibrate?.(300);say(`${EM.sp?'Sprint':'Tour'} ${q.i+1} sur ${EM.n}`)}
-    else if(!run&&c<=3){beep(740,.12);navigator.vibrate?.(60)}else if(EM.sp&&!run&&c===10&&q.pre==null&&!last){beep(587,.25);navigator.vibrate?.([90,60,90]);say('Départ dans 10 secondes')}EM.c=c}
+  if(!EM.pa&&c!==EM.c){if((EM.md==='r'?run:q.pre==null)&&q.i!==EM.i){EM.i=q.i;son('go');flash();navigator.vibrate?.([400,60,400]);say(`${EM.sp?'Sprint':'Tour'} ${q.i+1} sur ${EM.n}`)}
+    else if(!run&&c<=3){son('top');navigator.vibrate?.(60)}else if(EM.sp&&!run&&c===10&&q.pre==null&&!last){son('pret');navigator.vibrate?.([90,60,90]);say('Départ dans 10 secondes')}EM.c=c}
   emStrip();const d=$('#d3');if(!d.open||!$('#e-t'))return;if(EM.md==='r'&&d.dataset.run!==String(run))return emOpen();
   $('#e-t').textContent=q.pre!=null?c:mmss(c);$('#e-n').textContent=q.pre!=null?'Prêt':(EM.md==='r'&&!run?'Récup · ':'')+`${q.i+1} / ${EM.n}`;$('#e-p').style.strokeDashoffset=run?0:289.03*(1-Math.min(1,q.pre!=null?q.pre/10:q.left/q.span));
   if(EM.sp){const t=spLab(q,s),e=$('#e-x');if(e.textContent!==t)e.textContent=t}
@@ -826,7 +859,7 @@ const emOpen=()=>{const s=emSet();if(!s)return emStop();const e=E(EM.e),d=$('#d3
   +(end?`<div class="em0"><div class="eend"><p class="et">${sp?f(s.m)+' m':ch?h(e.n):f(s.r)+' '+h(e.n.toLowerCase())}<small>${sp?spIv(s):emSub(s,e)}</small></p>${tStep(sp?'Sprints faits':'Tours réussis','emNd',EM.end)}${sp?`<button class="mn" data-a="emSp"><span>Sprint par sprint</span>${ic(I.chev)}</button>`:`<div class="rir" role="group" aria-label="RIR au dernier tour"><span>RIR</span>${[0,1,2,3,4,5].map(v=>`<button data-a="emRir" data-x="${v}" aria-pressed="${EM.r===v}">${v}</button>`).join('')}</div>`}</div></div><button class="b" style="width:100%;max-width:420px" data-a="emFin">Enregistrer</button>`
   :`<div class="em0">${tRing()}<p class="et">${sp?f(s.m)+' m<small id="e-x"></small>':(ch?(s.r>1?f(s.r)+' × ':'')+h(e.n):f(s.r)+' '+h(e.n.toLowerCase()))+(s.k?`<small>${e.q==='c'?'+':''}${f(s.k)} kg</small>`:'')}</p><div class="sgm" id="e-s" aria-hidden="true">${'<i></i>'.repeat(EM.n)}</div></div>${run?`<div class="ec w">${stop}<button class="b go" data-a="emLa">Arrivé</button><span style="width:55px"></span></div>`:`<div class="ec">${stop}<button class="rd g1" data-a="emPause" aria-label="${EM.pa?'Reprendre':'Pause'}">${ic(EM.pa?I.play:I.pause)}</button><button class="rd" data-a="emNext" aria-label="${sp?'Partir maintenant':'Tour suivant'}">${ic(I.next)}</button></div>`}`);
   if(!d.open)d.showModal();else if(had&&lost())$(run?'.go':'.g1,.b',d)?.focus({preventScroll:true});rVol();if(!end)emTick()};
-const emRun=()=>{clearInterval(tk);tk=setInterval(emTick,100);awake(true)};
+const emRun=()=>{clearInterval(tk);tk=setInterval(emTick,50);awake(true)};
 const emEnd=n=>{if($('#d2').open&&$('#d2').className==='al')shut(2);clearInterval(tk);tk=0;EM.end=Math.max(0,Math.min(EM.n,n));EM.r=null;emSave();awake(false);if($('#d3').open)emOpen();else rVol()};
 for(const k of['visibilitychange','pointerdown'])document.addEventListener(k,()=>{if((EM||WU)&&!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(EM&&EM.end==null){wl=null;awake(true);emTick()}else if(WU){wl=null;awake(true);wuTick()}});
@@ -835,9 +868,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(E
 let WA=null;
 const gear=()=>{try{const g=JSON.parse(localStorage.getItem(LM)||'null');return Array.isArray(g)?g:null}catch{return null}};
 const wuFit=(r,G=gear())=>r.ex.filter(s=>{const g=WE(s.e).g;return!g||!G||G.includes(g)});
-const wuAsk=()=>{if(EM||WU||!wus().length)return;WA={l:V.ed?.k==='l'?V.ed.id:null};wuDlg()};
-const wuDlg=()=>{const L=WA.un?[WR(WA.un)]:wus(),G=gear(),u=wGr(L.flatMap(r=>r.ex)),nb=r=>{const a=wuFit(r,G);return{n:a.length,t:(a.length<r.ex.length?a.length+' / ':'')+pl(r.ex.length,'exercice')+(a.length?' · env. '+wMin(a)+' min':'')}};
-  dlg(2,WA.un?h(L[0].nom||'Sans nom'):'Échauffement',(u.length?`<div class="chs" role="group" aria-label="Matériel">${chip('mat','','Tous',!G)}${u.map(g=>chip('mat',g,WG[g],!!G&&G.includes(g))).join('')}</div>`:'')+(WA.un?`<p class="mut">${nb(L[0]).t}</p>`:L.map(r=>{const c=nb(r);return`<button class="mn" data-a="wuGo" data-x="${r.id}"${c.n?'':' disabled'}><span><b>${h(r.nom||'Sans nom')}</b><span class="sm mut">${c.t}</span></span>${ic(I.chev)}</button>`}).join('')),WA.un?`<button class="b" data-a="wuGo" data-x="${WA.un}"${nb(L[0]).n?'':' disabled style="opacity:.5"'}>Lancer</button>`:'<button class="g" data-a="ferme" data-x="2">Passer</button>')};
+const wuAsk=()=>{const o=V.ed?.k==='l'?cur():null,sp=aSp(o);if(EM||WU||!wus(sp).length)return;WA={l:o?.id||null,sp};wuDlg()};
+/* un échauffement fourni n'apparaît que si tout son matériel est coché ; les tiens restent, en sautant ce qui manque */
+const wuDlg=()=>{const L0=WA.un?[WR(WA.un)]:wus(WA.sp),G=gear(),u=wGr(L0.flatMap(r=>r.ex)),gn=r=>wGr(r.ex).length,L=WA.un?L0:L0.filter(r=>!r.sp||wuFit(r,G).length===r.ex.length).sort((a,b)=>!!a.sp-!!b.sp||gn(b)-gn(a)),nb=r=>{const a=wuFit(r,G);return{n:a.length,t:(a.length<r.ex.length?a.length+' / ':'')+pl(r.ex.length,'exercice')+(a.length?' · env. '+wMin(a)+' min':'')+(WA.un?'':wGr(r.ex).filter(g=>!flat(r.nom||'').includes(flat(WG[g]))).map((g,i)=>(i?', ':' · ')+WG[g]).join(''))}};
+  dlg(2,WA.un?h(L[0].nom||'Sans nom'):'Échauffement',(u.length?`<div class="chs" role="group" aria-label="Matériel">${chip('mat','','Tous',!G)}${u.map(g=>chip('mat',g,WG[g],!!G&&G.includes(g))).join('')}</div>`:'')+(WA.un?`<p class="mut">${nb(L[0]).t}</p>`:L.map(r=>{const c=nb(r);return`<button class="mn wg" data-a="wuGo" data-x="${r.id}"${c.n?'':' disabled'}><span><b>${h(r.nom||'Sans nom')}</b><span class="sm mut">${c.t}</span></span>${ic(I.chev)}</button>`}).join('')+`<button class="mn lnk" data-a="wuMod"><span>Modifier ou créer un échauffement</span></button>`),WA.un?`<button class="b" data-a="wuGo" data-x="${WA.un}"${nb(L[0]).n?'':' disabled style="opacity:.5"'}>Lancer</button>`:'<button class="g" data-a="ferme" data-x="2">Passer</button>')};
 const wuStop=()=>{clearInterval(tw);tw=0;WU=null;wuSave();awake(false);if($('#d3').open)shut(3)};
 const wuLeft=()=>{const s=WU.st[WU.i];return s.y==='s'?Math.max(0,s.q-((WU.pa||Date.now())-WU.t0)/1000):null};
 const wuStrip=()=>{if(!WU)return;const l=wuLeft();stripTx('wu',`${WU.j?'Routine':'Échauffement'} ${WU.i+1} / ${WU.st.length}${l!=null?' · '+mmss(Math.ceil(l)):''}${WU.pa?' · pause':''}`)};
@@ -853,7 +887,7 @@ const wuOpen=()=>{if(!WU)return;const d=$('#d3'),s=WU.st[WU.i],nx=WU.st[WU.i+1],
 const wuStep=ok=>{WU.d[WU.i]=ok;if(WU.i>=WU.st.length-1)return wuEnd();WU.i++;WU.t0=Date.now();WU.pa=WU.c=null;WU.b=0;wuSave();wuOpen();say(WU.st[WU.i].n+', '+wTx(WU.st[WU.i]))};
 /* le temps d'échauffement est noté dans la séance, dès qu'un exercice est fait */
 const wuEnd=mute=>{const o=S.l[WU.l],n=WU.d.filter(Boolean).length,t=Math.round((Date.now()-WU.g0)/1000);if(o&&n){o.w={n:WU.n,t,d:n,m:WU.st.length};touch('l',o.id)}
-  const w=WU,bon=w.j&&n>=w.st.length/2;if(bon){const k=jk(w.r,w.g0);S.r[k]={s:t};touch('r',k)}wuStop();if(mute)return;render();if(w.j)return toast(bon?jTx(jStat(w.r).n)+'.':'Routine arrêtée avant la moitié : le jour n’est pas compté.');if(n)toast('Échauffement terminé en '+mmss(t)+'.')};
+  const w=WU,bon=w.j&&n>=w.st.length/2;if(bon){const k=jk(w.r,w.g0);S.r[k]={s:t};touch('r',k)}wuStop();if(mute)return;render();if(w.j)return toast(bon?jTx(jStat(w.r).n)+'.':'Routine arrêtée avant la moitié : le jour n’est pas compté.');const x=o&&V.ed?.id===o.id?o.ex.findIndex(x=>x.sp&&!x.s[0].ok):-1;if(n&&x>=0)return dlg(2,'Échauffement terminé',`<p>${mmss(t)}</p>`,`<button class="g" data-a="ferme" data-x="2">Plus tard</button><button class="b" data-a="spGo" data-x="${x}">Lancer les sprints</button>`);if(n)toast('Échauffement terminé en '+mmss(t)+'.')};
 const wrt=id=>S.w[id]??=cl(RT0[id]);
 const goR=id=>{wrt(id);V.rt=id;go('echauffements')};
 
@@ -893,7 +927,7 @@ const A={
   jour:(id,j)=>{const t=S.t[id];j=+j;t.jours=t.jours.includes(j)?t.jours.filter(d=>d!==j):[...t.jours,j].sort();touch('t',id);$$('.days button').forEach((b,i)=>b.setAttribute('aria-pressed',t.jours.includes(i)));render()},
   menuT:id=>{const t=S.t[id];menu(t.nom||'Sans nom',[['Démarrer',()=>A.demarrer(id),0,1],['Modifier',()=>A.ouvrir('t',id)],['Dupliquer',()=>A.dupliquer(id)],['Supprimer',()=>A.suppr('t',id),1]])},
   menuL:id=>{const l=S.l[id];menu(l.nom||'Séance libre',[['Modifier',()=>A.ouvrir('l',id)],['Refaire',()=>A.refaire(id)],['Enregistrer comme séance type',()=>A.enType(id)],['Supprimer',()=>A.suppr('l',id),1]])},
-  optS:(k,id)=>{const o=S[k][id];menu(o.nom||'Sans nom',k==='t'?[lastUndo(),['Nom et jours',()=>A.infos(),0,0,1],['Dupliquer',()=>A.dupliquer(id)],['Supprimer',()=>A.suppr('t',id),1]]:[lastUndo(),['Nom et date',()=>A.infos(),0,0,1],o.f?['Refaire',()=>A.refaire(id)]:wus().length&&['Échauffement',()=>wuAsk(),0,0,1],[o.f?'Supprimer':'Abandonner la séance',()=>A.suppr('l',id),1]])},
+  optS:(k,id)=>{const o=S[k][id];menu(o.nom||'Sans nom',k==='t'?[lastUndo(),['Nom et jours',()=>A.infos(),0,0,1],['Dupliquer',()=>A.dupliquer(id)],['Supprimer',()=>A.suppr('t',id),1]]:[lastUndo(),['Nom et date',()=>A.infos(),0,0,1],o.f?['Refaire',()=>A.refaire(id)]:wus(aSp(o)).length&&['Échauffement',()=>wuAsk(),0,0,1],[o.f?'Supprimer':'Abandonner la séance',()=>A.suppr('l',id),1]])},
   infos:()=>{const o=cur(),t=V.ed.k==='t';dlg(2,'Séance',`<label class="fl" style="margin-top:0"><span>Nom</span><input class="fld" id="snom" value="${h(o.nom)}" maxlength="60" autocomplete="off"></label>${t?`<div class="days" role="group" aria-label="Jours prévus">${J.map((j,i)=>`<button data-a="jour" data-x="${o.id}" data-y="${i}" aria-pressed="${o.jours.includes(i)}" aria-label="${j}">${JC[i]}</button>`).join('')}</div>`:`<label class="fl"><span>Date</span><input class="fld" type="date" id="date" value="${day(o.d)}" max="${day(Date.now())}"></label>`}`,'<button class="b" data-a="ferme" data-x="2">OK</button>')},
   dupliquer:id=>{const t=S.t[id],n=newT((t.nom||'Séance')+' (copie)',cl(t.ex));go('seances',{k:'t',id:n});A.infos()},
   suppr:(k,id)=>{if(EM?.l===id)emStop();if(WU?.l===id)wuStop();const o=S[k][id],ab=k==='l'&&!o.f,j=k==='l'&&o.f;delete S[k][id];touch(k,id);const inE=V.ed?.id===id;if(inE){V.ed=null;V.scope='semaine'}inE?go(j?'journal':'seances',null):render();undo(ab?'Séance abandonnée.':'Séance supprimée.',()=>{S[k][id]=o;touch(k,id);render()})},
@@ -905,8 +939,9 @@ const A={
   pushEm:(e,z)=>{cur().ex.push({e,em:1,s:[nset(z)]});undo('EMOM en plus',inEd(o=>o.ex.pop()),false);chg()},
   emCfg:x=>{const o=cur(),s=o.ex[x].s[0],b=cl(s);cfgEm(o.ex[x].e,s,z=>{Object.assign(s,{k:z.k||null,r:z.r,n:z.n,iv:z.iv});if(s.ok&&s.nd>s.n)s.nd=s.n;undo('EMOM modifié',inEd(q=>q.ex[x].s[0]=b),false);chg()})},
   /* Sprints */
-  pushSp:z=>{cur().ex.push({e:'spr',sp:1,s:[nset(z)]});undo('Sprints en plus',inEd(o=>o.ex.pop()),false);chg()},
+  pushSp:z=>{cur().ex.push({e:'spr',sp:1,s:[nset(z)]});undo('Sprints en plus',inEd(o=>o.ex.pop()),false);chg();if(V.ed.k==='l'&&!cur().f&&!cur().w)wuAsk()},
   spLibre:()=>cfgSp({},z=>{newL('Sprint',[{e:'spr',sp:1,s:[nset(z)]}]);wuAsk()},'Créer'),
+  spGo:x=>{shut(2);A.lancer(x)},
   spCfg:x=>{const o=cur(),s=o.ex[x].s[0],b=cl(s);cfgSp(s,z=>{o.ex[x].s[0]=nset({...z,ok:s.ok,nd:s.nd});undo('Sprints modifiés',inEd(q=>q.ex[x].s[0]=b),false);chg()})},
   spOk:()=>{for(const j in Z.v)if(+j>=Math.max(Z.n,Z.nd||0))delete Z.v[j];const cb=zcb,z={k:Z.k||null,n:Z.n,iv:Z.iv,nd:Z.nd,...spk(Z)};shut(2);cb(z)},
   spFait:x=>{const s=cur().ex[x].s[0],b=cl(s);spDone(s,s.nd??s.n,z=>{Object.assign(s,{nd:z.nd});z.v?s.v=z.v:delete s.v;if(!z.nd){delete s.ok;delete s.nd}undo('Sprints corrigés',inEd(q=>q.ex[x].s[0]=b),false);chg()})},
@@ -936,6 +971,7 @@ const A={
   zG:g=>{Z.g=g;$$('[data-a=zG]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===g))},
   zY:y=>{if(Z.y!==y){Z.y=y;Z.q={s:30,r:10,m:20}[y];if(y==='s')Z.x=1}$$('[data-a=zY]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===y));zUp()},
   wOk:()=>{const o={x:Z.y==='s'?1:Z.x,q:Z.q,y:Z.y},cb=zcb;if(Z.full){o.n=$('#wn').value.trim();if(!o.n)return bad('#wne','Donne un nom à l’exercice.','#wn');o.g=Z.g}cb(o);shut(2)},
+  wuMod:()=>{shut(2);V.rt=null;go('echauffements')},
   mat:x=>{let G=gear();G=x===''?null:!G?[x]:G.includes(x)?G.filter(g=>g!==x):[...G,x];try{localStorage.setItem(LM,JSON.stringify(G))}catch{}keep(wuDlg)},
   wuUn:id=>{if(EM)return emOpen();if(WU)return wuOpen();const r=WR(id);if(!r.ex.length)return goR(id);WA={l:r.j?null:live()?.id||null,un:id};wGr(r.ex).length?wuDlg():A.wuGo(id)},
   wuGo:id=>{const r=WR(id),a=wuFit(r);if(!a.length)return;if($('#d2').open)shut(2);audio();const n=Date.now();WU={l:WA?.l||null,r:id,j:r.j?1:0,n:r.nom||'Échauffement',st:a.map(s=>({n:WE(s.e).n,g:WE(s.e).g||'',x:s.x,q:s.q,y:s.y})),i:0,t0:n,g0:n,pa:null,d:[],mu:false};wuSave();wuRun();wuOpen()},
@@ -1047,7 +1083,7 @@ addEventListener('resize',curve);
 const snap=()=>{};
 const start=d=>{const x=location.hash.slice(1);if(d?.v)Object.assign(V,{v:d.v,ed:d.ed||null,rt:d.rt||null,scope:d.scope||'semaine',back:d.back||null});else if(x)route(x);render();connect();if(EM){if(EM.end==null)emRun();emTick();rVol()}else if(WU){wuRun();wuTick();rVol()}};
 start();
-const VER='20261228003851';let vu=Date.now();
+const VER='20261228122914';let vu=Date.now();
 const maj=async()=>{try{const r=await(await caches.open('carnet-3')).match('./'),v=/const VER='(\d+)'/.exec(r?await r.text():'')?.[1];if(v>VER&&!EM&&!WU&&!busyUI()&&!$('dialog[open]')){store();location.reload()}}catch{}};
 const vus=()=>{for(const s of[3,8,21,55])setTimeout(maj,s*1000)};
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});vus();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-vu>60000){vu=Date.now();fetch('./').catch(()=>{});vus()}})}
