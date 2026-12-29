@@ -21,12 +21,12 @@ const nf=v=>v==null?'–':Math.abs(v)>=100?fk(Math.round(v)):f(Math.abs(v)>=10?M
 const nmi=k=>{const n=NT[k][0];return n[0].toLowerCase()+n.slice(1)};
 
 /* ---------- Données ---------- */
-/* a aliments créés, j repas (jour-repas), b boissons (jour), o objectifs (nutriment), r réglages */
-const LN='carnet-nutri-1',FN='/contents/nutrition.json',KN='ajbor';
-let N={a:{},j:{},b:{},o:{},r:{}},TB={},RU={},D={},ts=0,tp=0,busy=false,why='',late=false,T=new Map(),SR=null;
+/* a aliments créés, j repas (jour-repas), b boissons (jour), o objectifs (nutriment), r réglages, t tension (voir tension.js) */
+const LN='carnet-nutri-1',FN='/contents/nutrition.json',KN='ajbort';
+let N={a:{},j:{},b:{},o:{},r:{},t:{}},TB={},RU={},D={},ts=0,tp=0,busy=false,why='',late=false,T=new Map(),SR=null;
 const nz=v=>v==null||v===''||!isFinite(v)?null:+v,arr=a=>Array.isArray(a)?a:[];
 const norm=(k,o)=>k==='a'?{...o,n:String(o.n??''),ps:arr(o.ps).filter(p=>p&&+p[1]>0).map(p=>[String(p[0]),+p[1]]),m:+o.m||0,v:Object.fromEntries(Object.entries(o.v||{}).filter(([q,v])=>ALL.includes(q)&&nz(v)!=null).map(([q,v])=>[q,+v]))}
- :k==='j'?{...o,i:arr(o.i).filter(x=>x&&+x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2]??'')])}:k==='b'?{...o,l:Math.max(0,+o.l||0)}:k==='o'?{...o,min:nz(o.min),max:nz(o.max),mx2:nz(o.mx2)}:{...o};
+ :k==='j'?{...o,i:arr(o.i).filter(x=>x&&+x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2]??'')])}:k==='b'?{...o,l:Math.max(0,+o.l||0)}:k==='o'?{...o,min:nz(o.min),max:nz(o.max),mx2:nz(o.mx2)}:k==='t'?{...o,d:+o.d||0,m:arr(o.m).map(x=>arr(x).slice(0,3).map(nz)).filter(x=>x[0]>0&&x[1]>0)}:{...o};
 const okId=(k,id)=>/^[\w-]+$/.test(id)&&(k!=='j'||/^\d{8}-[1-4]$/.test(id))&&(k!=='b'||/^\d{8}$/.test(id))&&(k!=='o'||!!NT[id]);
 const put=o=>{for(const k of KN)for(const[id,v]of Object.entries(o?.[k]||{}))if(v&&typeof v==='object'&&okId(k,id))N[k][id]=norm(k,v)};
 const fresh=()=>{T=new Map();SR=null};
@@ -40,7 +40,7 @@ const mergeIn=o=>{let ch=false;for(const[p,t]of Object.entries(o.X||{}))if(!(TB[
   for(const p in TB){const[k,id]=p.split('/'),l=N[k]?.[id];if(!l)continue;if((l.u||0)>TB[p])delete TB[p];else{delete N[k][id];delete D[p];ch=true}}
   if(ch)fresh();return ch};
 const ahead=o=>[...KN].some(k=>Object.entries(N[k]).some(([id,v])=>{const r=o.S?.[k]?.[id];return!r||(v.u||0)>(r.u||0)}))||Object.entries(TB).some(([p,t])=>!(o.X?.[p]>=t));
-const stamp=p=>{const[k,id]=p.split('/');return N[k][id]?.u??TB[p]},show=()=>{if(V.v!=='nutrition')return;if(busyUI())late=true;else render()};
+const stamp=p=>{const[k,id]=p.split('/');return N[k][id]?.u??TB[p]},vu=()=>V.v==='nutrition'||V.v==='journal'&&V.jo==='t',show=()=>{if(!vu())return;if(busyUI())late=true;else render()};
 async function push(){const g=GH();if(!g||busy)return;busy=true;clearTimeout(tp);let ok=false;why='';
   try{for(let n=0;n<6&&!ok;n++){const{sha,o}=await pull(g,FN);if(g!==GH())break;if(mergeIn(o)){store();show()}
       const M=Object.keys(D).map(p=>[p,stamp(p)]);
@@ -333,6 +333,6 @@ body[data-v=nutrition] #main>.seg{margin-bottom:8px}
 @media(max-width:359px){.gl2{display:none}.nu .pgh .fld{max-width:55%}.ng{gap:3px}}@media(min-width:900px){.pd{padding-inline:0}.nk{padding-inline:34px!important}.lg:not(.cl3){padding-inline:0}}
 </style>`);
 
-globalThis.NU={page,draw,push,off:()=>why,cv:()=>[T1,draw,'#nur'],calm:()=>{if(late){late=false;if(V.v==='nutrition')render()}},data:()=>N,load:o=>{put(o);fresh();for(const k of KN)for(const id in o[k]||{})if(N[k][id])touch(k,id)}};
+globalThis.NU={outils:{N,touch,seg,kd,dt,av,auj,dTx,nJ,pas,PER,jours,arr,main},page,draw,push,off:()=>why,cv:()=>[T1,draw,'#nur'],calm:()=>{if(late){late=false;if(vu())render()}},data:()=>N,load:o=>{put(o);fresh();for(const k of KN)for(const id in o[k]||{})if(N[k][id])touch(k,id)}};
 charge();if(V.v==='nutrition')render();push();
 })();

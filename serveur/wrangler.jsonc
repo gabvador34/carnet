@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "carnet-notifications",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": true,
+  // adresse du carnet : la seule page autorisée à se servir de ce serveur
+  "vars": { "CARNET": "https://gabvador34.github.io/carnet/" },
+  "durable_objects": { "bindings": [{ "name": "MINUTEUR", "class_name": "Minuteur" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Minuteur"] }]
+}
