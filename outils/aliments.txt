@@ -1,0 +1,393 @@
+# Aliments de base du suivi alimentaire. Une ligne : code Ciqual | nom affiché | portions (nom:grammes, la portion proposée est marquée *) | options
+# Options : s=part des sucres qui sont ajoutés (0 à 1, L = tout sauf le lactose), liq = compte dans les boissons, ph = contient souvent des phosphates ajoutés,
+#           ox / phy / caf = oxalates, phytates, caféine en mg pour 100 g, phs = phytates en g pour 100 g de matière sèche, ap = valeurs approchées, sel = g de sel ajoutés pour 100 g, cf = code Ciqual d'où reprendre les valeurs manquantes
+## Poissons et fruits de mer | Petite:80;Moyenne*:130;Grande:200 | ox=0;phy=0
+26040|Sardines à l'huile d'olive|½ boîte:50;1 boîte*:95;2 boîtes:190
+26034|Sardines à l'huile|½ boîte:50;1 boîte*:95;2 boîtes:190
+26035|Sardines à la tomate|½ boîte:50;1 boîte*:95;2 boîtes:190|ox=;phy=
+26136|Sardines grillées|2 sardines:80;3 sardines*:120;5 sardines:200
+26123|Maquereau au naturel|½ boîte:60;1 boîte*:120;2 boîtes:240
+26096|Maquereau à la moutarde|½ boîte:60;1 boîte*:120;2 boîtes:240|ox=;phy=
+26097|Maquereau au vin blanc|½ boîte:60;1 boîte*:120;2 boîtes:240
+26019|Maquereau au four|
+26087|Maquereau fumé|Petite:50;Moyenne*:80;Grande:130
+26142|Foie de morue|1 c. à soupe:20;¼ boîte*:30;½ boîte:60;1 boîte:120
+26700|Anchois à l'huile|3 filets*:12;6 filets:24;1 boîte:30
+26014|Hareng grillé|
+26232|Hareng fumé|Petite:50;Moyenne*:80;Grande:130
+26038|Saumon cuit|
+26037|Saumon fumé|1 tranche:35;2 tranches*:70;3 tranches:105
+27014|Truite au four|
+26181|Thon au naturel|½ boîte:55;1 boîte*:110;2 boîtes:220
+26179|Thon à l'huile d'olive|½ boîte:55;1 boîte*:110;2 boîtes:220
+26041|Thon au four|
+26025|Cabillaud vapeur|
+26015|Lieu noir|
+26120|Merlu|
+27031|Dorade au four|
+27030|Bar au four|
+26059|Sole vapeur|
+10007|Crevettes|Petite:50;Moyenne*:100;Grande:150
+10013|Moules|Petite:80;Moyenne*:130;Grande:200
+10011|Huîtres|6 huîtres*:60;12 huîtres:120
+10004|Coquilles Saint-Jacques|3 noix:75;5 noix*:125;8 noix:200
+10025|Crabe|
+10037|Calamar|
+10079|Poulpe|
+26046|Surimi|3 bâtonnets*:50;6 bâtonnets:100|s=.5;ph;phy=
+26030|Poisson pané|1 portion*:100;2 portions:200|ph;phy=;ox=
+## Viandes | Petite:100;Moyenne*:150;Grande:200 | ox=0;phy=0
+6200|Steak de bœuf||cf=6207
+6110|Faux-filet de bœuf|
+6100|Entrecôte de bœuf|
+6207|Rumsteck de bœuf|
+6211|Bavette de bœuf||cf=6207
+6205|Onglet de bœuf||cf=6207
+6251|Steak haché 5 %|1 steak*:100;2 steaks:200
+6255|Steak haché 15 %|1 steak*:100;2 steaks:200
+6257|Steak haché 20 %|1 steak*:100;2 steaks:200
+6210|Rosbif|
+6230|Bœuf mijoté||cf=6271
+6141|Joue de bœuf||cf=6271
+6520|Escalope de veau|
+6511|Côte de veau|
+6551|Rôti de veau|
+21503|Gigot d'agneau|
+21512|Côtelettes d'agneau|1 côtelette:50;2 côtelettes:100;3 côtelettes*:150;4 côtelettes:200
+21506|Épaule d'agneau|
+28101|Côte de porc|
+28203|Filet mignon de porc||cf=28202
+28301|Rôti de porc|
+28010|Épaule de porc|
+36018|Blanc de poulet|
+36004|Cuisse de poulet|1 cuisse*:150;2 cuisses:300
+36005|Poulet rôti|
+36306|Escalope de dinde|
+36205|Magret de canard|
+34002|Lapin|
+6902|Viande de cheval|
+## Abats | Petite:80;Moyenne*:120;Grande:170 | ox=0;phy=0
+40107|Foie de veau||cf=40106
+40103|Foie d'agneau||cf=40102
+40105|Foie de génisse|
+40116|Foie de poulet|
+40113|Foie de porc|
+40053|Cœur de bœuf|
+40059|Cœur d'agneau|
+40056|Cœur de poulet|
+40408|Rognons de veau||cf=40409
+40406|Rognons d'agneau|
+40203|Langue de bœuf|
+40305|Ris de veau|
+## Charcuterie | 1 tranche*:40;2 tranches:80;3 tranches:120 | ox=0;phy=0
+28900|Jambon blanc|1 tranche*:40;2 tranches:80;3 tranches:120|ph
+28800|Jambon cru|1 tranche:20;2 tranches*:40;4 tranches:80
+30300|Saucisson sec|3 tranches*:25;6 tranches:50
+30742|Knack|1 saucisse:40;2 saucisses*:80|ph
+30005|Chipolata|1 saucisse*:55;2 saucisses:110|ph
+30155|Merguez|1 saucisse*:55;2 saucisses:110|ph
+8001|Rillettes de porc|1 c. à soupe*:30;2 c. à soupe:60
+8211|Pâté de campagne|1 tranche*:50;2 tranches:100|ph
+8704|Boudin noir|1 boudin*:125
+## Œufs | 1 œuf:55;2 œufs*:110;3 œufs:165;4 œufs:220 | ox=0;phy=0
+22000|Œuf Bleu-Blanc-Cœur|1 œuf:55;2 œufs*:110;3 œufs:165;4 œufs:220|ap=Valeurs d'un œuf ordinaire. Celui-ci contient sans doute plus d'oméga-3.
+22010|Œuf dur|
+22014|Œuf à la coque|
+22505|Œuf au plat|
+22011|Œuf poché|
+22502|Œufs brouillés|Petite:80;Moyenne*:130;Grande:200
+22500|Omelette|Petite:80;Moyenne*:130;Grande:200
+22009|Jaune d'œuf|1 jaune*:18;2 jaunes:36;3 jaunes:54
+## Laitages | Petite:80;Moyenne*:125;Grande:200 | ox=.5;phy=0
+19010|Lait entier cru|1 petit verre:150;1 verre*:200;1 bol:300;½ litre:500|liq;cf=19024
+19023|Lait entier|1 petit verre:150;1 verre*:200;1 bol:300;½ litre:500|liq
+19041|Lait demi-écrémé|1 petit verre:150;1 verre*:200;1 bol:300;½ litre:500|liq
+19202|Lait de chèvre cru|1 petit verre:150;1 verre*:200;1 bol:300|liq;cf=19200
+19593|Yaourt nature|1 pot*:125;2 pots:250;1 bol:200
+19860|Yaourt à la grecque|1 pot*:125;2 pots:250;1 bol:200
+19882|Yaourt de brebis|1 pot*:125;2 pots:250|cf=19554
+19556|Yaourt de chèvre|1 pot*:125;2 pots:250
+19587|Yaourt aux fruits sucré|1 pot*:125;2 pots:250|s=L
+19865|Kéfir de lait|1 petit verre:150;1 verre*:200;1 bol:300|liq
+19805|Lait ribot|1 petit verre:150;1 verre*:200;1 bol:300|liq
+19711|Fromage blanc|1 pot*:100;1 bol:200
+19641|Faisselle|1 pot*:100;2 pots:200
+19666|Petit-suisse|1 petit-suisse:60;2 petits-suisses*:120
+19585|Ricotta|2 c. à soupe*:50;1 portion:100
+19411|Crème d'Isigny|1 c. à café:5;1 c. à soupe*:15;2 c. à soupe:30|cf=19410
+19410|Crème épaisse|1 c. à café:5;1 c. à soupe*:15;2 c. à soupe:30
+## Fromages | Petite:20;Moyenne*:30;Grande:50 | ox=.4;phy=0
+12110|Comté||cf=12115
+12105|Beaufort||cf=12110
+12113|Gruyère|
+12112|Abondance|
+12115|Emmental|
+12743|Morbier|
+12752|Saint-nectaire|
+12724|Cantal||cf=12725
+12725|Salers|
+12771|Tomme de Savoie|
+12119|Ossau-iraty|
+12749|Raclette|1 tranche:25;3 tranches*:75;5 tranches:125
+12045|Reblochon|
+12006|Camembert au lait cru|
+12021|Brie de Meaux|
+12010|Coulommiers|
+12039|Munster|
+12038|Époisses|
+12051|Mont d'or|
+12049|Saint-marcellin|½ fromage*:40;1 fromage:80
+12834|Crottin de Chavignol|½ crottin:30;1 crottin*:60
+12807|Sainte-maure de Touraine|
+12805|Chèvre frais|
+12500|Roquefort|
+12521|Bleu d'Auvergne|
+12522|Fourme d'Ambert|
+12120|Parmesan|1 c. à soupe:8;Moyenne*:20;Grande:40
+12066|Feta|Petite:30;Moyenne*:50;Grande:80
+12736|Gouda|
+19590|Mozzarella|½ boule*:62;1 boule:125
+12304|Fromage fondu|1 portion*:17;2 portions:34|ph
+## Pommes de terre et céréales | Petite:150;Moyenne*:220;Grande:300 | 
+4003|Pommes de terre à l'eau|1 petite:80;2 petites*:160;3 petites:240;4 petites:320|phs=.26;ox=14
+4026|Pommes de terre au four|1 petite:80;1 moyenne*:150;2 moyennes:300|phs=.26;ox=56
+4015|Pommes de terre poêlées|Petite:150;Moyenne*:220;Grande:300|phs=.26
+4018|Purée maison|Petite:150;Moyenne*:220;Grande:300|ox=14;phs=.26
+4032|Frites|Petite:100;Moyenne*:150;Grande:220|ox=29;phs=.26
+4102|Patate douce|1 petite:130;1 moyenne*:200;1 grande:300|ox=54;phy=34
+9104|Riz blanc|Petite:100;Moyenne*:180;Grande:250|phs=.37
+9125|Riz basmati|Petite:100;Moyenne*:180;Grande:250|phs=.37
+9103|Riz complet|Petite:100;Moyenne*:180;Grande:250|phs=.92;ox=12.5
+9811|Pâtes|Petite:130;Moyenne*:220;Grande:300|ox=8;phy=15
+9871|Pâtes complètes|Petite:130;Moyenne*:220;Grande:300|phs=.87
+9816|Pâtes fraîches aux œufs|Petite:130;Moyenne*:220;Grande:300|phy=15
+9683|Semoule de couscous|Petite:100;Moyenne*:180;Grande:250|ox=9.6;phy=15
+9691|Boulgour|Petite:100;Moyenne*:180;Grande:250|ox=47;phs=.87
+9341|Quinoa|Petite:100;Moyenne*:180;Grande:250|ox=29;phs=1.12
+9322|Orge perlé|Petite:100;Moyenne*:180;Grande:250|ox=0
+9615|Polenta|Petite:100;Moyenne*:180;Grande:250|
+32140|Flocons d'avoine|3 c. à soupe:30;1 petit bol*:50;1 bol:80|ox=0;phs=.79
+9313|Porridge à l'eau|1 petit bol:150;1 bol*:250|ox=.1;phs=.79
+32113|Muesli sans sucres ajoutés|1 petit bol*:50;1 bol:80|phs=.79
+32005|Pétales de maïs|1 petit bol*:30;1 bol:50|s=.95;ox=2.6
+9660|Germe de blé|1 c. à soupe*:10;2 c. à soupe:20|phs=.61
+23801|Galette de sarrasin|1 galette*:80;2 galettes:160|phs=1
+23799|Crêpe nature|1 crêpe*:50;2 crêpes:100;3 crêpes:150|s=.5
+## Pains | 1 tranche:40;2 tranches*:80;3 tranches:120;4 tranches:160 | s=0
+7002|Pain au levain|
+7100|Pain de campagne|
+7110|Pain complet|1 tranche:40;2 tranches*:80;3 tranches:120;4 tranches:160|phs=.74
+7010|Pain bis|
+7125|Pain de seigle|1 tranche:40;2 tranches*:80;3 tranches:120;4 tranches:160|ox=21
+7255|Pain aux graines|
+7007|Baguette tradition|¼ de baguette*:60;½ baguette:125|ox=13;phy=30
+7001|Baguette|¼ de baguette*:60;½ baguette:125|ox=13;phy=30
+7200|Pain de mie|1 tranche:25;2 tranches*:50|s=.8;ox=13;phy=30
+7300|Biscottes|2 biscottes*:18;4 biscottes:36|s=.8
+## Légumineuses | Petite:100;Moyenne*:150;Grande:220 | 
+20587|Lentilles vertes|Petite:100;Moyenne*:150;Grande:220|phs=.85
+20589|Lentilles corail|Petite:100;Moyenne*:150;Grande:220|phs=.85
+20507|Pois chiches|Petite:100;Moyenne*:150;Grande:220|phs=.94
+20502|Haricots blancs|Petite:100;Moyenne*:150;Grande:220|ox=18
+20503|Haricots rouges|Petite:100;Moyenne*:150;Grande:220|ox=5;phs=1.5
+20513|Flageolets|
+20506|Pois cassés|
+20500|Fèves|
+20904|Tofu nature|½ bloc*:100;1 bloc:200
+## Légumes | Petite:80;Moyenne*:130;Grande:200 | s=0
+20009|Carottes crues|1 carotte*:100;2 carottes:200|ox=18.5
+20352|Carottes cuites||ox=11
+20009|Carottes lactofermentées|2 c. à soupe:40;Moyenne*:80;Grande:130|ox=18.5;sel=1.5;ap=Valeurs d'une carotte crue, avec 1,5 g de sel pour 100 g.
+20116|Chou lactofermenté|2 c. à soupe:40;Moyenne*:80;Grande:130|ap=Valeurs d'un chou blanc cru, avec 1,5 g de sel pour 100 g.;sel=1.5
+25220|Choucroute cuisinée|Petite:100;Moyenne*:200;Grande:300|
+20019|Concombre|¼ de concombre:75;½ concombre*:150;1 concombre:300
+20385|Tomate|1 petite:80;1 moyenne*:120;2 moyennes:240|ox=6
+20172|Tomates cerises|5 tomates*:75;10 tomates:150|ox=6
+20170|Purée de tomate|2 c. à soupe:40;Moyenne*:100|
+20031|Laitue|1 petite assiette*:40;1 grande assiette:80|ox=.6
+20099|Mâche|1 petite assiette*:40;1 grande assiette:80
+20217|Roquette|1 petite assiette*:30;1 grande assiette:60
+20026|Endive|1 endive*:100;2 endives:200
+20022|Cresson|1 poignée*:30;1 assiette:60
+20059|Épinards crus|1 poignée*:30;1 assiette:60|ox=750;phs=.22
+20027|Épinards cuits||ox=751;phs=.22
+20301|Blettes||
+20304|Brocoli||ox=2
+20312|Chou-fleur||
+20015|Chou vert cuit||
+20116|Chou blanc cru|Petite:50;Moyenne*:80;Grande:130
+20014|Chou rouge cru|Petite:50;Moyenne*:80;Grande:130
+20219|Chou frisé cuit||ox=2
+20309|Choux de Bruxelles||
+20320|Haricots verts||ox=13.5
+20326|Petits pois||ox=.6
+20021|Courgettes||ox=.7
+20002|Aubergine||
+20329|Poivron rouge cuit||
+20087|Poivron rouge cru|½ poivron*:75;1 poivron:150
+20085|Poivron vert cru|½ poivron*:75;1 poivron:150|ox=10
+20327|Poireaux||
+20035|Oignon cuit|½ oignon*:50;1 oignon:100|ox=1.9
+20034|Oignon cru|½ oignon*:50;1 oignon:100|ox=1.9
+11000|Ail|1 gousse*:4;3 gousses:12
+20097|Échalote|1 échalote*:25;2 échalotes:50
+20003|Betterave|Petite:50;Moyenne*:100;Grande:150|ox=89
+20045|Radis|5 radis*:50;10 radis:100|ox=.9
+20023|Céleri branche|1 branche*:60;2 branches:120|ox=21.7
+20055|Céleri-rave cru||
+20033|Navet||
+20118|Fenouil||
+20000|Artichaut|1 artichaut*:120;2 artichauts:240
+20349|Asperges|5 asperges*:100;10 asperges:200|ox=17
+20102|Champignons cuits||ox=.1
+20056|Champignons crus|3 champignons*:60;6 champignons:120|ox=.1
+20160|Cèpes||
+20357|Potimarron|Petite:100;Moyenne*:200;Grande:300|ox=.5
+20292|Courge butternut|Petite:100;Moyenne*:200;Grande:300|ox=.5
+20049|Maïs doux|½ épi:60;1 épi*:120|ox=1
+13004|Avocat|½ avocat*:75;1 avocat:150|ox=9.5;phs=.51
+25903|Soupe de légumes|1 petit bol:200;1 bol*:300;1 grande assiette:400|liq
+25018|Ratatouille|Petite:100;Moyenne*:200;Grande:300
+20987|Algue nori|1 feuille*:3;3 feuilles:9
+20999|Wakamé|1 pincée*:2;1 c. à soupe:5
+## Fruits | Petite:80;Moyenne*:130;Grande:200 | s=0;phy=0
+13039|Pomme|1 petite:120;1 moyenne*:170;1 grosse:220
+13037|Poire|1 petite:130;1 moyenne*:170;1 grosse:220|ox=1
+13034|Orange|1 petite:120;1 moyenne*:160;1 grosse:220|ox=1.8
+13024|Clémentine|1 clémentine:60;2 clémentines*:120;3 clémentines:180
+13005|Banane|1 petite:90;1 moyenne*:120;1 grosse:150|ox=.2
+13011|Dattes|1 datte:20;2 dattes:40;3 dattes*:60;5 dattes:100|ox=100
+13036|Pastèque|1 petite tranche:150;1 tranche*:250;2 tranches:500
+13026|Melon|¼ de melon*:150;½ melon:300;1 melon:600|ox=1
+13043|Pêche|1 petite:100;1 moyenne*:150;2 pêches:300
+13399|Nectarine|1 nectarine*:140;2 nectarines:280
+13000|Abricots|2 abricots*:90;4 abricots:180
+13100|Prunes|2 prunes*:80;4 prunes:160|ox=.2
+13014|Fraises|5 fraises:75;10 fraises*:150;1 bol:250|ox=2
+13015|Framboises|1 poignée*:60;1 bol:125|ox=39
+13028|Myrtilles|1 poignée*:60;1 bol:125|ox=2.9
+13029|Mûres|1 poignée*:60;1 bol:125|ox=2.8
+13008|Cerises|10 cerises*:70;20 cerises:140;1 bol:200
+13395|Raisin|1 petite grappe*:120;1 grappe:200|ox=1.6
+13021|Kiwi|1 kiwi*:80;2 kiwis:160
+13025|Mangue|½ mangue*:130;1 mangue:260
+13002|Ananas|1 tranche:80;2 tranches*:160
+13040|Pamplemousse|½ fruit*:150;1 fruit:300|ox=10.3
+13009|Citron|½ citron*:40;1 citron:80
+13012|Figues fraîches|1 figue:50;2 figues*:100;3 figues:150|ox=7.8
+13018|Grenade|½ grenade*:100;1 grenade:200
+13066|Kaki|1 kaki*:170
+13023|Litchis|5 litchis*:60;10 litchis:120
+13047|Rhubarbe|Petite:80;Moyenne*:130|ox=450
+13013|Figues sèches|1 figue:20;2 figues*:40;4 figues:80
+13001|Abricots secs|3 abricots*:25;6 abricots:50
+13042|Pruneaux|2 pruneaux:20;4 pruneaux*:40;6 pruneaux:60
+13046|Raisins secs|1 c. à soupe*:15;1 poignée:30|ox=10.7
+13187|Compote sans sucres ajoutés|1 pot*:100;2 pots:200
+## Noix et graines | 1 c. à soupe:10;1 poignée*:30;1 grosse poignée:50 | s=0
+15000|Amandes|10 amandes:12;1 poignée*:30;1 grosse poignée:50|ox=430;phs=2.28
+15005|Noix|3 noix:15;6 noix*:30;10 noix:50|ox=110;phs=.98
+15004|Noisettes|10 noisettes:15;1 poignée*:30;1 grosse poignée:50|ox=219;phs=.65
+15055|Noix de cajou||ox=176
+15008|Noix du Brésil|1 noix:5;2 noix*:10;4 noix:20|phs=4.15
+15026|Noix de pécan||
+15027|Noix de macadamia||
+15044|Pistaches||
+15053|Cacahuètes||ox=100;phs=1.36
+15202|Beurre de cacahuète|1 c. à café:7;1 c. à soupe*:20|phs=1.36;s=.3
+15064|Graines de courge|1 c. à soupe*:10;1 poignée:30|ox=6;phs=4.3
+15011|Graines de tournesol|1 c. à soupe*:10;1 poignée:30|ox=6;phs=1.6
+15010|Graines de sésame|1 c. à café:3;1 c. à soupe*:9|ox=106;phs=1.53
+15034|Graines de lin|1 c. à café:4;1 c. à soupe*:10|ox=2.9;phs=2.47
+15047|Graines de chia|1 c. à café:4;1 c. à soupe*:12|phs=1.06
+15203|Purée de sésame|1 c. à café:7;1 c. à soupe*:20|ox=106;phs=1.53
+15020|Châtaignes|5 châtaignes*:50;10 châtaignes:100|phs=.47
+15006|Noix de coco|1 morceau*:30;2 morceaux:60|phs=.36
+## Matières grasses | 1 c. à café:5;1 noisette:10;1 c. à soupe*:14 | ox=0;phy=0;s=0
+16400|Beurre cru|1 noisette:5;1 noix*:10;2 noix:20;3 noix:30|ap=Valeurs d'un beurre doux ordinaire.
+16400|Beurre doux|1 noisette:5;1 noix*:10;2 noix:20;3 noix:30
+16402|Beurre demi-sel|1 noisette:5;1 noix*:10;2 noix:20;3 noix:30
+17270|Huile d'olive|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+17130|Huile de colza|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+17220|Huile de noix|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+17180|Huile de lin|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+17440|Huile de tournesol|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+17110|Huile de germe de blé|1 c. à café*:5;1 c. à soupe:10
+17630|Huile de foie de morue|1 c. à café*:5;1 c. à soupe:10
+16050|Huile de coco|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+16550|Graisse de canard|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+16520|Saindoux|1 c. à café:5;1 c. à soupe*:10;2 c. à soupe:20
+11054|Mayonnaise|1 c. à café:5;1 c. à soupe*:15;2 c. à soupe:30|s=1;ox=;phy=
+## Sucré | Petite:30;Moyenne*:50;Grande:80 | s=1
+31008|Miel|1 c. à café:7;1 c. à soupe*:20;2 c. à soupe:40|ox=0;phy=0
+31016|Sucre|1 morceau:5;2 morceaux*:10;4 morceaux:20|ox=0;phy=0
+31034|Sirop d'érable|1 c. à café:7;1 c. à soupe*:20|ox=0;phy=0
+31024|Confiture|1 c. à café:7;1 c. à soupe*:20;2 c. à soupe:40|s=.85;phy=0
+31074|Chocolat noir 70 %|1 carré:5;2 carrés*:10;4 carrés:20;6 carrés:30|ox=160;caf=50
+31005|Chocolat noir 50 %|1 carré:5;2 carrés*:10;4 carrés:20;6 carrés:30|ox=160;caf=50
+31004|Chocolat au lait|1 carré:5;2 carrés*:10;4 carrés:20;6 carrés:30|s=L;caf=14
+18100|Cacao en poudre|1 c. à café:3;1 c. à soupe*:8|s=0;ox=950;caf=
+31032|Pâte à tartiner|1 c. à café:10;1 c. à soupe*:20|s=L;caf=
+7620|Croissant|1 croissant*:60;2 croissants:120|s=L
+7730|Pain au chocolat|1 pain au chocolat*:70;2 pains:140|s=L;caf=
+7742|Brioche|1 tranche*:40;2 tranches:80|s=L
+24015|Petits-beurre|3 biscuits*:25;6 biscuits:50|s=.98
+23585|Gâteau au chocolat|1 petite part:50;1 part*:80|s=L;caf=;ph
+31113|Barre de céréales|1 barre*:25;2 barres:50|s=.8
+39515|Glace|1 boule*:50;2 boules:100|s=L
+## Boissons | 1 petit verre:150;1 verre*:200;1 grand verre:300 | liq;s=0;phy=0
+18004|Café filtre|1 tasse*:150;1 mug:250|caf=45;ox=1
+18071|Expresso|1 expresso*:40;2 expressos:80|caf=133;ox=1
+18070|Café décaféiné|1 tasse*:150;1 expresso:40;1 mug:250|caf=2;ox=1
+18154|Thé noir|1 tasse*:200;1 mug:300|caf=22;ox=2.1
+18155|Thé vert|1 tasse*:200;1 mug:300|caf=15;ox=2.1
+18022|Tisane|1 tasse*:200;1 mug:300|caf=0
+18104|Chocolat chaud|1 tasse*:200;1 bol:300|s=L;ox=26;caf=
+2013|Jus d'orange pressé|1 petit verre:150;1 verre*:200|ox=2.8
+2074|Jus de pomme|1 petit verre:150;1 verre*:200|
+2016|Jus de raisin|1 petit verre:150;1 verre*:200|
+2006|Jus de carotte|1 petit verre:150;1 verre*:200|ox=11
+18018|Cola|1 verre*:200;1 canette:330|s=1;caf=10.4;ph
+18011|Eau de coco|1 verre*:200;1 brique:330|
+18900|Boisson au soja|1 verre*:200;1 bol:300|ox=1.6;phy=
+18899|Boisson à l'avoine|1 verre*:200;1 bol:300|phy=
+76022|Eau Hépar|1 verre*:200;½ litre:500;1 litre:1000|ox=0
+76016|Eau Contrex|1 verre*:200;½ litre:500;1 litre:1000|ox=0
+76056|Eau Vittel|1 verre*:200;½ litre:500;1 litre:1000|ox=0
+76020|Eau Evian|1 verre*:200;½ litre:500;1 litre:1000|ox=0
+76061|Eau Badoit|1 verre*:200;½ litre:500;1 litre:1000|ox=0
+76049|Eau St-Yorre|1 verre*:200;½ litre:500;1 litre:1000|ox=0
+5214|Vin rouge|1 verre*:120;2 verres:240|
+5215|Vin blanc|1 verre*:120;2 verres:240|
+5001|Bière|1 demi*:250;1 bouteille:330;1 pinte:500|ox=1.1;phy=
+5006|Cidre brut|1 bolée*:200;1 bouteille:330|
+## Sel, herbes et condiments | 1 pincée:1;1 c. à café*:3;1 c. à soupe:8 | s=0
+11017|Sel|1 pincée*:0.5;2 pincées:1;1 c. à café:5|ox=0;phy=0
+11058|Sel iodé|1 pincée*:0.5;2 pincées:1;1 c. à café:5|ox=0;phy=0;cf=11017
+11083|Sel gris de mer|1 pincée*:0.5;2 pincées:1;1 c. à café:5|ox=0;phy=0;cf=11017
+11015|Poivre noir|1 pincée*:0.3;1 c. à café:2|ox=112
+11089|Curcuma|1 pincée:0.5;1 c. à café*:2
+11025|Cannelle|1 pincée:0.5;1 c. à café*:2
+11006|Gingembre en poudre|1 pincée:0.5;1 c. à café*:2
+11049|Paprika|1 pincée:0.5;1 c. à café*:2
+11014|Persil frais|1 c. à soupe*:4;1 poignée:15
+11003|Ciboulette fraîche|1 c. à soupe*:4;1 poignée:15
+11033|Basilic frais|5 feuilles*:3;1 poignée:15
+11013|Moutarde|1 c. à café*:5;1 c. à soupe:15|ox=11
+11018|Vinaigre|1 c. à soupe*:10;2 c. à soupe:20
+11104|Sauce soja|1 c. à café:5;1 c. à soupe*:15|ox=18
+11008|Ketchup|1 c. à soupe*:15;2 c. à soupe:30|s=.8;ox=10
+11004|Cornichons|3 cornichons*:20;6 cornichons:40
+13033|Olives vertes|5 olives*:20;10 olives:40
+13032|Olives noires|5 olives*:20;10 olives:40
+11009|Levure de bière|1 c. à soupe*:8;2 c. à soupe:16
+25947|Bouillon de volaille|1 bol*:250|liq
+## Plats | Petite:200;Moyenne*:300;Grande:400 | 
+25404|Pizza margherita|½ pizza*:200;1 pizza:400|ph
+25405|Quiche lorraine|1 petite part:100;1 part*:150|ph
+25081|Lasagnes à la bolognaise||ph
+25009|Hachis parmentier||
+25413|Hamburger|1 hamburger*:110;2 hamburgers:220|ph
+25033|Bœuf bourguignon||
+25003|Choucroute garnie|Petite:250;Moyenne*:400;Grande:500|ph
+25608|Taboulé|Petite:100;Moyenne*:200;Grande:300
