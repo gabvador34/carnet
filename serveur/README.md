@@ -9,4 +9,4 @@ Quand l'iPhone est verrouillé, il met le carnet en pause : le carnet ne peut pl
 3. Ouvre l'adresse affichée à la fin, en `workers.dev`, et touche « Relier au carnet ».
 4. Sur l'iPhone, ouvre le carnet depuis l'écran d'accueil, menu Plus, Notifications, puis Activer.
 
-L'offre gratuite suffit largement. Le serveur ne garde que l'abonnement de l'appareil et les rappels du repos en cours. Leur texte est chiffré jusqu'au téléphone.
+L'offre gratuite suffit largement. Le serveur ne garde que l'abonnement de l'appareil, les rappels du repos en cours et la réponse au dernier envoi. Leur texte est chiffré jusqu'au téléphone.

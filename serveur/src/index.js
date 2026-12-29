@@ -1,12 +1,12 @@
 /* Notifications de repos du carnet, téléphone verrouillé.
    Le carnet envoie ici les prochains rappels au début de chaque repos ; un réveil les expédie à l'heure dite.
-   Rien d'autre n'est gardé : l'abonnement de l'appareil et ses rappels en attente. */
+   Rien d'autre n'est gardé : l'abonnement de l'appareil, ses rappels en attente et la réponse au dernier envoi. */
 import { DurableObject } from 'cloudflare:workers';
 import { deB64u, nouvellesCles, vapid, chiffre, b64u } from './push.js';
 
 /* services de notification des navigateurs : aucune autre adresse n'est appelée */
 const SERVICES = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
-const MAX_APPAREILS = 20, UNE_HEURE = 3600e3;
+const MAX_APPAREILS = 20, UNE_HEURE = 3600e3, VERSION = 2;
 
 const lis = (o, carnet) => {
   const s = o?.sub, k = s?.keys, u = URL.parse(s?.endpoint || '');
@@ -29,15 +29,34 @@ export class Minuteur extends DurableObject {
   }
   async clePublique() { return (await this.cles()).pub; }
 
+  /* la même signature resservie 6 heures : Apple demande de ne pas en changer plus d'une fois par heure */
+  async jeton(endpoint) {
+    const k = 'j:' + new URL(endpoint).origin, t = Date.now(), j = await this.ctx.storage.get(k);
+    if (j && t - j.t < 6 * UNE_HEURE) return j.v;
+    const v = await vapid(await this.cles(), endpoint, new URL(this.env.CARNET).origin);
+    await this.ctx.storage.put(k, { t, v });
+    return v;
+  }
+
+  /* au plus MAX_APPAREILS fiches de chaque sorte, la plus ancienne laisse sa place */
+  async garde(prefix, id, v) {
+    const L = await this.ctx.storage.list({ prefix });
+    if (!L.has(prefix + id) && L.size >= MAX_APPAREILS) await this.ctx.storage.delete([...L].sort((a, b) => a[1].t - b[1].t)[0][0]);
+    await this.ctx.storage.put(prefix + id, v);
+  }
+  /* réponse du service de notification au dernier envoi : il y a combien de ms, code, raison */
+  async etat(id) {
+    const r = await this.ctx.storage.get('r:' + id);
+    return r ? { age: Date.now() - r.t, code: r.code, raison: r.raison } : null;
+  }
+
   /* un nouveau plan remplace celui de l'appareil ; un plan vide l'annule */
   async plan(id, sub, items) {
-    const t = Date.now(), k = 'p:' + id;
-    if (items.length) {
-      const L = await this.ctx.storage.list({ prefix: 'p:' });
-      if (!L.has(k) && L.size >= MAX_APPAREILS) await this.ctx.storage.delete([...L].sort((a, b) => a[1].t - b[1].t)[0][0]);
-      await this.ctx.storage.put(k, { t, sub, items: items.map(({ dans, ...i }) => ({ ...i, t: t + dans })) });
-    } else await this.ctx.storage.delete(k);
+    const t = Date.now();
+    if (items.length) await this.garde('p:', id, { t, sub, items: items.map(({ dans, ...i }) => ({ ...i, t: t + dans })) });
+    else await this.ctx.storage.delete('p:' + id);
     await this.arme();
+    return this.etat(id);
   }
   async arme() {
     let t = Infinity;
@@ -59,11 +78,19 @@ export class Minuteur extends DurableObject {
   async envoie(k, sub, i) {
     /* format « declarative web push » : Safari l'affiche même sans réveiller le carnet */
     const texte = JSON.stringify({ web_push: 8030, notification: { title: i.titre, body: i.corps, navigate: i.url, tag: 'repos', lang: 'fr' } });
-    const cles = await this.cles();
+    const dit = (code, raison = '') => this.garde('r:', k.slice(2), { t: Date.now(), code, raison });
     for (let n = 0; n < 2; n++) {
-      const r = await fetch(sub.e, { method: 'POST', body: await chiffre(texte, sub.p, sub.a), headers: { Authorization: await vapid(cles, sub.e, new URL(this.env.CARNET).origin), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '30', Urgency: 'high', Topic: 'repos' } });
-      if (r.ok) return;
-      console.error('envoi', r.status, (await r.text()).slice(0, 200));
+      let r;
+      /* Topic : 8 caractères base64url, pour rester lisible par un service qui le décode */
+      try { r = await fetch(sub.e, { method: 'POST', body: await chiffre(texte, sub.p, sub.a), headers: { Authorization: await this.jeton(sub.e), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '30', Urgency: 'high', Topic: 'minuteur' } }); }
+      catch (x) { await dit(0, String(x?.message).slice(0, 80)); continue; }
+      if (r.ok) return dit(r.status);
+      const m = await r.text();
+      let raison = m;
+      try { raison = JSON.parse(m).reason ?? m; } catch {}
+      console.error('envoi', r.status, m.slice(0, 200));
+      await dit(r.status, String(raison).slice(0, 80));
+      if (r.status === 403) await this.ctx.storage.delete('j:' + new URL(sub.e).origin);
       if (r.status === 404 || r.status === 410) return this.ctx.storage.delete(k);
       if (r.status < 500) return;
     }
@@ -80,16 +107,16 @@ export default {
     const min = env.MINUTEUR.get(env.MINUTEUR.idFromName('carnet'));
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (req.method === 'GET' && u.pathname === '/') return new Response(page(carnet, u.host), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'", 'Referrer-Policy': 'no-referrer' } });
-    if (req.method === 'GET' && u.pathname === '/cle') return dit({ cle: await min.clePublique() });
-    if (req.method === 'POST' && u.pathname === '/plan') {
+    if (req.method === 'GET' && u.pathname === '/cle') return dit({ cle: await min.clePublique(), version: VERSION });
+    if (req.method === 'POST' && (u.pathname === '/plan' || u.pathname === '/etat')) {
       if (req.headers.get('Origin') !== origine) return dit({ erreur: 'origine' }, 403);
       const b = await req.text();
       let p = null;
       try { if (b.length <= 4096) p = lis(JSON.parse(b), carnet); } catch {}
       if (!p) return dit({ erreur: 'demande' }, 400);
       const id = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p.sub.e))).slice(0, 22);
-      await min.plan(id, p.sub, p.items);
-      return dit({ ok: p.items.length });
+      if (u.pathname === '/etat') return dit({ dernier: await min.etat(id) });
+      return dit({ ok: p.items.length, dernier: await min.plan(id, p.sub, p.items) });
     }
     return dit({ erreur: 'inconnu' }, 404);
   }
