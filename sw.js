@@ -1,5 +1,5 @@
 /* Le carnet s'ouvre aussi sans réseau, grâce à une copie gardée sur l'appareil. */
-const C='carnet-5',F=['./','nutrition.js','tension.js','aliments.json','manifest.webmanifest','icone-180.png','icone-512.png'];
+const C='carnet-6',F=['./','nutrition.js','tension.js','escalade.js','aliments.json','manifest.webmanifest','icone-180.png','icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* à la mise à jour, les pages ouvertes se rechargent : une seule ouverture suffit */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const v=k.filter(n=>n.startsWith('carnet-')&&n!==C);await Promise.all(v.map(n=>caches.delete(n)));await self.clients.claim();if(v.length)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{})})));
